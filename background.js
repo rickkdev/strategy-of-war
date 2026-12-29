@@ -28,6 +28,7 @@ const tracks = [
 
 const fade = 0.25;
 let context, stage, playing, selector;
+let drums;
 let chestPlaying = false;
 let chestOpen = false;
 
@@ -47,7 +48,25 @@ export function setupBackground(field) {
 
 export function readyBackground(audio) {
   context = audio;
+  fetch("./assets/combat.mp3")
+    .then((response) => response.arrayBuffer())
+    .then((bytes) => audio.decodeAudioData(bytes))
+    .then((buffer) => {
+      drums = buffer;
+    })
+    .catch(() => {});
   syncBackground();
+}
+
+export function battlePulse() {
+  if (!drums || !playing?.volume || chestOpen || chestPlaying) return;
+  const now = context.currentTime;
+  if (now < playing.nextPulse) return;
+  playing.nextPulse = now + 9;
+  const source = context.createBufferSource();
+  source.buffer = drums;
+  source.connect(playing.volume);
+  source.start();
 }
 
 export function setBackgroundStage(value) {
@@ -95,7 +114,7 @@ export async function syncBackground() {
   playing = null;
   if (!track) return;
 
-  const player = { track };
+  const player = { track, nextPulse: 0 };
   playing = player;
   try {
     const response = await fetch(track.url);

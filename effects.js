@@ -1,5 +1,10 @@
 import { readyMusic, muteMusic, chestMusic, stopMusic } from "./music.js";
-import { readyBackground, setChestOpen, syncBackground } from "./background.js";
+import {
+  battlePulse,
+  readyBackground,
+  setChestOpen,
+  syncBackground,
+} from "./background.js";
 import { sprite } from "./art.js";
 import { perks, epicTable, rarityNames as labels } from "./game.js";
 import { preferences, savePreferences } from "./preferences.js";
@@ -62,16 +67,21 @@ function chestRoll(bonus = false) {
   const bus = audio.createGain();
   bus.connect(audio.destination);
   const tone = (...args) => ping(...args, bus);
-  // Latch, lid impact and a short upward sweep as the reels appear.
-  if (bonus) tone(460, 1840, 0.48, 0.08, 0, "triangle");
-  else {
+  if (bonus) {
+    tone(196, 65, 0.42, 0.16, 0, "sine");
+    for (const [i, hz] of [587, 880, 1175, 1760].entries()) {
+      const at = i * 0.085;
+      tone(hz, hz, 0.95, 0.095, at, "sine");
+      tone(hz * 2.01, hz * 2, 0.48, 0.024, at, "sine");
+    }
+  } else {
     tone(175, 46, 0.38, 0.15, 0, "triangle");
     tone(1450, 380, 0.075, 0.045, 0.29, "square");
     tone(240, 1660, 0.32, 0.052, 0.32, "triangle");
   }
   // Schedule on the audio clock so busy animation frames can't bunch up ticks.
   const duration = (bonus ? bonusDuration : spinDuration(2)) / 1000;
-  for (let t = 0, i = 0; t < duration; i++) {
+  for (let t = bonus ? 0.35 : 0, i = 0; t < duration; i++) {
     const progress = t / duration;
     const at = (bonus ? 0 : spinDelay / 1000) + t;
     const pitch = ((bonus ? 870 : 620) + 780 * progress) * (i % 2 ? 1.18 : 1);
@@ -325,6 +335,7 @@ const sounded = new WeakSet();
 export function clash(hit) {
   if (sounded.has(hit)) return;
   sounded.add(hit);
+  if (hit.owners.includes(1)) battlePulse();
   const weight = Math.min(1, hit.loss / 30);
   ping(270, 58, 0.12 + weight * 0.22, 0.04 + weight * 0.1);
   for (const hz of [1280, 1990, 3070])
@@ -332,6 +343,8 @@ export function clash(hit) {
 }
 export function impact(event, start) {
   const { taken, owner } = event;
+  if (!event.sweep && event.previous && (owner === 1 || event.previous === 1))
+    battlePulse();
   if (event.sweep) {
     ping(210, 34, event.final ? 0.78 : 0.45, 0.24);
     ping(94, 32, 0.48, 0.18, 0.025, "sine");
