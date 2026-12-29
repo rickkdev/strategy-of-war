@@ -43,7 +43,8 @@ const combat = document.querySelector("#combat-sound");
 const listen = document.querySelector("#combat-listen");
 const fade = 0.25;
 let context, stage, playing, selector;
-let combatBuffer, combatRequest;
+let combatBuffer, combatRequest, combatVolume, pulse;
+let nextPulse = 0;
 let chestPlaying = false;
 let chestOpen = false;
 
@@ -71,12 +72,14 @@ export function setupBackground(field) {
 
 export function readyBackground(audio) {
   context = audio;
+  combatVolume = audio.createGain();
+  combatVolume.connect(audio.destination);
   loadCombatSound();
   syncBackground();
 }
 
 async function loadCombatSound(preview = false) {
-  playing?.pulse?.stop();
+  pulse?.stop();
   combatBuffer = null;
   listen.disabled = true;
   listen.textContent = "Loading…";
@@ -100,21 +103,23 @@ async function loadCombatSound(preview = false) {
 }
 
 export function battlePulse(preview = false) {
-  if (!combatBuffer || !playing?.volume || chestOpen || chestPlaying) return;
+  if (!combatBuffer || !combatVolume.gain.value) return;
   const now = context.currentTime;
   if (!preview) {
-    if (now < playing.nextPulse) return;
-    playing.nextPulse = now + 9;
+    if (now < nextPulse) return;
+    nextPulse = now + 9;
   }
-  playing.pulse?.stop();
+  pulse?.stop();
   const source = context.createBufferSource();
   source.buffer = combatBuffer;
-  source.connect(playing.volume);
+  source.connect(combatVolume);
   source.start();
-  playing.pulse = source;
+  pulse = source;
 }
 
 export function setBackgroundStage(value) {
+  pulse?.stop();
+  nextPulse = 0;
   stage = value;
   selector.options[0].text = stage ? "Auto · " + mapTrack().name : "Auto";
   syncBackground();
@@ -143,10 +148,11 @@ function setLevel(player, level) {
 
 export async function syncBackground() {
   if (!context) return;
-  const track =
-    stage && preferences.background && !preferences.muted && !document.hidden
-      ? pin ?? mapTrack()
-      : null;
+  const audible = stage && !preferences.muted && !document.hidden;
+  combatVolume.gain.value =
+    audible && !chestOpen && !chestPlaying ? (0.12 * preferences.effects) / 100 : 0;
+  if (!combatVolume.gain.value) pulse?.stop();
+  const track = audible && preferences.background ? pin ?? mapTrack() : null;
   const level = chestOpen || chestPlaying ? 0 : (0.18 * preferences.background) / 100;
   if (playing?.track === track) {
     if (playing.source) setLevel(playing, level);
@@ -159,7 +165,7 @@ export async function syncBackground() {
   playing = null;
   if (!track) return;
 
-  const player = { track, nextPulse: 0 };
+  const player = { track };
   playing = player;
   try {
     const response = await fetch(track.url);
