@@ -468,11 +468,13 @@ const renderTruce = trucePanel(
     $("#fit").click();
   },
   (t) => {
+    autosave();
     ({ zoom, dx, dy } = t.camera);
     $("#world").textContent = zoom < 0.6 ? "Region" : "World";
     update();
   },
   (t, resume) => {
+    autosave();
     modal("Legendary chest", "");
     const cards = t.chest.map((key) => ({
       key,
@@ -496,6 +498,45 @@ const renderTruce = trucePanel(
     );
   },
 );
+const sessionKey = "war-campaign-session";
+const sessionId = crypto.getRandomValues(new Uint32Array(2)).join("-");
+let campaignActive = false;
+function activateCampaign() {
+  campaignActive = true;
+  storeSetting(sessionKey, sessionId);
+}
+function superseded() {
+  const owner = readSetting(sessionKey);
+  return campaignActive && owner && owner !== sessionId;
+}
+window.addEventListener("storage", (event) => {
+  if (event.key === sessionKey && superseded()) {
+    campaignActive = false;
+    location.reload();
+  }
+});
+
+let nextSave = 0;
+function snapshot() {
+  return { game, running, speed, percent: +slider.value };
+}
+function autosave() {
+  if (!campaignActive || suspended || game.practice || superseded()) return;
+  nextSave = performance.now() + 5000;
+  if (game.ends === false) campaignActive = false;
+  const current = game;
+  writeCampaign(campaignActive ? snapshot() : null).catch(() => {
+    if (game === current) {
+      notify(game, "Autosave failed · Check browser storage");
+      update();
+    }
+  });
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) autosave();
+});
+window.addEventListener("pagehide", autosave);
+
 function frame(now) {
   const sweeping = !!game.sweep;
   const previous = game.tick,
@@ -510,7 +551,8 @@ function frame(now) {
     )
       elapsed = 0;
     advance(game, elapsed);
-    if (recordFeats(game) || coins !== progress.coins) saveProgress();
+    const earned = recordFeats(game) || coins !== progress.coins;
+    if (earned) saveProgress();
     for (const c of group) if (c.owner !== 1) group.delete(c);
     if (!sweeping && game.sweep) {
       group.clear();
@@ -539,6 +581,7 @@ function frame(now) {
       units !== game.units.length
     )
       update();
+    if (earned || now >= nextSave || game.ends === false) autosave();
     if (game.ends === false && now >= revealAt) {
       modal(
         "Run ended",
@@ -565,7 +608,7 @@ function frame(now) {
         `<p>Best conquest chain · ${game.discovery.best}</p>`,
       );
       showFinds();
-      if (saved && !game.practice) storeCampaign(null);
+      if (suspended && saved && !game.practice) storeCampaign(null);
     } else if (!game.truce && (!game.sweep || game.ends) && now >= revealAt)
       checkProgress();
   }
@@ -1102,12 +1145,9 @@ function cancelDrag() {
   preview();
 }
 function order(sources, target) {
-  if (
-    issue(game, sources, target, +slider.value) &&
-    !game.time &&
-    !orders(game).tactics
-  )
-    running = true;
+  if (!issue(game, sources, target, +slider.value)) return;
+  if (!game.time && !orders(game).tactics) running = true;
+  autosave();
 }
 board.ondblclick = (e) => {
   if (game.truce || !progress.ranks.smart || game.sweep || transition) return;
@@ -1258,17 +1298,21 @@ for (const button of document.querySelectorAll("#presets button")) {
   button.onclick = () => {
     slider.value = button.value;
     update();
+    autosave();
   };
 }
 slider.oninput = update;
+slider.onchange = autosave;
 $("#pause").onclick = () => {
   if (!game.truce && orders(game).tactics) resumeOrders(game);
   running = !running;
   update();
+  autosave();
 };
 $("#speed").onclick = () => {
   speed = speed === 1 ? 2 : 1;
   update();
+  autosave();
 };
 function camera(value) {
   return projection(
@@ -1348,9 +1392,11 @@ function replay() {
       ? null
       : (key, rank, evolution) => {
           takeReward(game, key, rank, evolution);
+          delete game.pendingOffers;
           closeRoll();
           update();
-          checkProgress();
+          if (progressAction(game)) checkProgress();
+          else autosave();
         },
   );
 }
@@ -1360,9 +1406,12 @@ function openRoll(test) {
     test,
     offers: test
       ? rollRewards(game.factions[1], Math.random, progress.ranks.fortune)
-      : campaignOffers(game),
+      : (game.pendingOffers ??= campaignOffers(game)),
   };
-  if (!test) chooseTrack();
+  if (!test) {
+    autosave();
+    chooseTrack();
+  }
   dialog.append(debug);
   $("#leave-preview").hidden = !test;
   debugControls();
@@ -1405,6 +1454,7 @@ function checkProgress() {
         previousZoom = zoom;
       const next = create(game);
       loadMap(next);
+      autosave();
       if (!preferences.motion)
         transition = { image, zoom: previousZoom, start: performance.now() };
       notify(
@@ -1432,6 +1482,7 @@ function checkProgress() {
     );
     game.discovery.previewed = [...game.discovery.found];
     loadMap(create(game));
+    autosave();
     briefing(unlocked);
     if (preview.length)
       $("#details").insertAdjacentHTML(
@@ -1594,8 +1645,10 @@ $("#officer").onclick = () => {
     b.onclick = () => {
       officer = i;
       if (!suspended) storeSetting("war-officer", i);
-      if (!game.truce && game.stage === 1 && !game.time && !game.units.length)
+      if (!game.truce && game.stage === 1 && !game.time && !game.units.length) {
         loadMap(create(null, { officer, progress }));
+        autosave();
+      }
       dialog.close();
     };
     $("#details").append(b);
@@ -1669,6 +1722,7 @@ const pool = new Set(
 );
 function enterLab() {
   if (suspended) return;
+  autosave();
   suspended = {
     game,
     progress,
@@ -2006,6 +2060,7 @@ const links = `<div class="menu-links">
 </div>`;
 
 async function titleScreen() {
+  campaignActive = false;
   running = false;
   setBackgroundStage(null);
   menuPage("Strategy of War", '<p role="status">Loading campaign…</p>');
@@ -2109,7 +2164,7 @@ function showTitle() {
         <button id="title-debug">Debug playtests<small>30 evolutions + scenarios</small></button>
         <button id="title-shop">Upgrades <small>${progress.coins} coins</small></button>
       </div>
-      <div class="record">${saveError || (record ? "Best map cleared · " + record : "Use the pause menu to save and exit")}</div>
+      <div class="record">${saveError || (record ? "Best map cleared · " + record : "Campaigns autosave in this browser")}</div>
     </div>`,
   );
   dialog.classList.add("title-screen");
@@ -2119,13 +2174,25 @@ function showTitle() {
     : "No saved campaign";
   $("#title-debug").onclick = () => playtests(showTitle);
   $("#title-shop").onclick = () => openShop();
-  $("#continue").onclick = () => {
-    loadMap(run);
+  $("#continue").onclick = async () => {
+    const menu = $("#details");
+    menu.inert = true;
+    try {
+      saved = await readCampaign();
+    } catch {
+      return titleScreen();
+    } finally {
+      menu.inert = false;
+    }
+    if (!saved) return showTitle();
+    activateCampaign();
+    loadMap(saved.game);
     slider.value = saved.percent;
     speed = saved.speed;
     running = saved.running;
     update();
     dialog.close();
+    if (game.ends || game.pendingOffers) checkProgress();
   };
   $("#new-game").onclick = () =>
     saved || saveError ? confirmNew(showTitle) : newCampaign();
@@ -2136,6 +2203,10 @@ function newCampaign() {
   slider.value = preferences.percent;
   loadMap(create(null, { officer, progress }));
   if (suspended) baseline = structuredClone(game);
+  else {
+    activateCampaign();
+    autosave();
+  }
   briefing();
 }
 
@@ -2150,12 +2221,13 @@ function confirmNew(back) {
   if (back === showTitle) $("#chapter").textContent = "Strategy of War";
   $("#back").focus();
   $("#replace").onclick = async () => {
-    if (saved && !(await storeCampaign(null))) return;
+    if (suspended && saved && !(await storeCampaign(null))) return;
     newCampaign();
   };
 }
 
 function pauseMenu() {
+  autosave();
   menuPage(
     "Campaign paused",
     `
@@ -2185,7 +2257,7 @@ function pauseMenu() {
   }
   $("#save-exit").onclick = async () => {
     if (recordFeats(game)) saveProgress();
-    if (await storeCampaign({ game, running, speed, percent: +slider.value })) {
+    if (await storeCampaign(snapshot())) {
       if (suspended) {
         dialog.close();
         exitLab();
