@@ -1,6 +1,5 @@
 import { readyMusic, muteMusic, chestMusic, stopMusic } from "./music.js";
 import {
-  battlePulse,
   readyBackground,
   setChestOpen,
   syncBackground,
@@ -364,7 +363,6 @@ const sounded = new WeakSet();
 export function clash(hit) {
   if (sounded.has(hit)) return;
   sounded.add(hit);
-  if (hit.owners.includes(1)) battlePulse();
   const weight = Math.min(1, hit.loss / 30);
   ping(270, 58, 0.12 + weight * 0.22, 0.04 + weight * 0.1);
   for (const hz of [1280, 1990, 3070])
@@ -372,8 +370,6 @@ export function clash(hit) {
 }
 export function impact(event, start) {
   const { taken, owner } = event;
-  if (!event.sweep && event.previous && (owner === 1 || event.previous === 1))
-    battlePulse();
   if (event.sweep) {
     ping(210, 34, event.final ? 0.78 : 0.45, 0.24);
     ping(94, 32, 0.48, 0.18, 0.025, "sine");

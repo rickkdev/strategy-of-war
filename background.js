@@ -44,7 +44,6 @@ const listen = document.querySelector("#combat-listen");
 const fade = 0.25;
 let context, stage, playing, selector;
 let combatBuffer, combatRequest, combatVolume, pulse;
-let nextPulse = 0;
 let chestPlaying = false;
 let chestOpen = false;
 
@@ -59,7 +58,7 @@ export function setupBackground(field) {
     storeSetting("combat-sound", combat.value);
     loadCombatSound(true);
   };
-  listen.onclick = () => battlePulse(true);
+  listen.onclick = () => playCombat(false);
   selector = field;
   for (const { name } of tracks) selector.add(new Option(name, name));
   selector.value = pin?.name ?? "";
@@ -79,7 +78,7 @@ export function readyBackground(audio) {
 }
 
 async function loadCombatSound(preview = false) {
-  pulse?.stop();
+  stopCombat();
   combatBuffer = null;
   listen.disabled = true;
   listen.textContent = "Loading…";
@@ -96,30 +95,39 @@ async function loadCombatSound(preview = false) {
     combatBuffer = buffer;
     listen.disabled = false;
     listen.textContent = "Listen to fight";
-    if (preview) battlePulse(true);
+    if (preview) playCombat(false);
   } catch {
     if (!request.signal.aborted) listen.textContent = "Sound unavailable";
   }
 }
 
-export function battlePulse(preview = false) {
-  if (!combatBuffer || !combatVolume.gain.value) return;
-  const now = context.currentTime;
-  if (!preview) {
-    if (now < nextPulse) return;
-    nextPulse = now + 9;
-  }
+function stopCombat() {
   pulse?.stop();
+  pulse = null;
+}
+
+function playCombat(loop) {
+  if (!combatBuffer || !combatVolume.gain.value) return;
+  stopCombat();
   const source = context.createBufferSource();
   source.buffer = combatBuffer;
+  source.loop = loop;
   source.connect(combatVolume);
+  source.onended = () => {
+    if (pulse === source) pulse = null;
+  };
   source.start();
   pulse = source;
 }
 
+export function syncCombat(fighting) {
+  // Debug previews play the full sample independently of the battle.
+  if (fighting && !pulse) playCombat(true);
+  if (!fighting && pulse?.loop) stopCombat();
+}
+
 export function setBackgroundStage(value) {
-  pulse?.stop();
-  nextPulse = 0;
+  stopCombat();
   stage = value;
   selector.options[0].text = stage ? "Auto · " + mapTrack().name : "Auto";
   syncBackground();
@@ -151,7 +159,7 @@ export async function syncBackground() {
   const audible = stage && !preferences.muted && !document.hidden;
   combatVolume.gain.value =
     audible && !chestOpen && !chestPlaying ? (0.12 * preferences.effects) / 100 : 0;
-  if (!combatVolume.gain.value) pulse?.stop();
+  if (!combatVolume.gain.value) stopCombat();
   const track = audible && preferences.background ? pin ?? mapTrack() : null;
   const level = chestOpen || chestPlaying ? 0 : (0.18 * preferences.background) / 100;
   if (playing?.track === track) {

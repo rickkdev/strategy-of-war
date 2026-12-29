@@ -308,7 +308,8 @@ function intercept(game, u, hostile) {
 }
 
 export function drawFormations(ctx, game, bursts, scale, scaleY) {
-  if (!game.units.length && !bursts.length) return;
+  if (!game.units.length && !bursts.length) return false;
+  let playerFighting = false;
   const compact = scale < 1;
   const size = Math.max(1, Math.min(1.05, 0.65 + 0.5 * scale) / scale);
   const limit = scale < 0.35 ? 1 : scale < 0.65 ? 2 : compact ? 4 : 8;
@@ -374,6 +375,8 @@ export function drawFormations(ctx, game, bursts, scale, scaleY) {
     const travel = Math.hypot(x - from.x, y - from.y);
     const start = troops.length;
     const duel = fighting || encounter?.fighting;
+    if (duel && (owner === 1 || (encounter?.opponent.owner ?? to.owner) === 1))
+      playerFighting = true;
     rank(x, y, angle, n, owner, travel, duel, crowded);
     const split = troops.length;
     const sortie = attack ? clamp((135 - d) / 50) : 0;
@@ -527,6 +530,7 @@ export function drawFormations(ctx, game, bursts, scale, scaleY) {
     ctx.restore();
   }
   ctx.restore();
+  return playerFighting;
 }
 
 // Resolve the last stretch around the stronghold, with swords facing inward.

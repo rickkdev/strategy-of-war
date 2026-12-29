@@ -57,7 +57,11 @@ import {
   lastStand,
 } from "./handicaps.js";
 import { sprite } from "./art.js";
-import { setBackgroundStage, setupBackground } from "./background.js";
+import {
+  setBackgroundStage,
+  setupBackground,
+  syncCombat,
+} from "./background.js";
 import { chooseTrack, setupMusic, chestMusic, stopMusic } from "./music.js";
 import {
   applyPreferences,
@@ -1047,7 +1051,10 @@ function draw() {
   drawCoin(ctx, game, scale);
   for (const hit of game.hits)
     drawClash(ctx, hit, game.time, close ? view : null);
-  drawFormations(ctx, game, bursts, scale, scaleY);
+  const fighting = drawFormations(ctx, game, bursts, scale, scaleY);
+  syncCombat(
+    fighting && running && !dialog.open && !transition && !encounter && !game.sweep,
+  );
   if (encounter) drawSite(ctx, encounter, scale, scaleY, onSite());
   if (drag?.box) {
     ctx.fillStyle = "#69e9ff26";
