@@ -29,13 +29,13 @@ export function clearMap(g, best) {
   if (!g.ends || g.phase < g.regions || g.income.maps >= g.stage || g.practice)
     return;
   g.income.maps = g.stage;
-  earn(g, "victories", 25 + 5 * (g.stage - 1));
+  earn(g, "victories", 20 + 4 * (g.stage - 1));
   earn(
     g,
     "bonuses",
-    (g.stage > best ? 50 : 0) +
-      (g.rule === "boss" ? 50 : 0) +
-      (g.objective !== "conquest" ? 15 : 0),
+    (g.stage > best ? 40 : 0) +
+      (g.rule === "boss" ? 40 : 0) +
+      (g.objective !== "conquest" ? 12 : 0),
   );
 }
 

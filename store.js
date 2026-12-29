@@ -1,4 +1,9 @@
-import { perks, trainingPerks, trainingShare } from "./game.js";
+import {
+  perks,
+  startingArmyBonus,
+  trainingPerks,
+  trainingShare,
+} from "./game.js";
 import { purchases, purchase, refundTraining } from "./progression.js";
 
 const glyph = {
@@ -58,7 +63,6 @@ export function openStore({ game, progress, debug, onChange, groups }) {
   const panel = document.createElement("dialog");
   panel.id = "meta-store";
   panel.setAttribute("aria-labelledby", "store-title");
-  const shopping = game.ends !== null || (!game.time && !game.units.length);
   const tabs = Object.keys(groups);
   let group = tabs[0];
   panel.innerHTML = `
@@ -70,9 +74,7 @@ export function openStore({ game, progress, debug, onChange, groups }) {
     <div class="store-note">${
       debug
         ? "Test upgrades at full rank. Your purchases stay unchanged."
-        : shopping
-          ? "Spend coins on permanent upgrades for every campaign."
-          : "Purchases unlock before your first order on each map."
+        : "Spend coins on permanent upgrades for every campaign."
     }</div>
     <nav>${tabs.map((name) => `<button>${name}</button>`).join("")}</nav>
     <div class="store-items"></div>
@@ -119,19 +121,37 @@ export function openStore({ game, progress, debug, onChange, groups }) {
     action.hidden =
       !debug &&
       (group !== "Military" ||
-        !shopping ||
         !groups.Military.some((key) => progress.ranks[key]));
     list.innerHTML = groups[group]
       .map((key) => {
         const { name, prices, detail, requires } = purchases[key];
         const rank = (debug ? game.progress : progress).ranks[key];
         const perk = trainingPerks[key];
-        const overlap = perk
-          ? `<em>From map 10, ${perks[perk][0]} reduces this bonus${key === "defense" ? " on hostile borders" : ""}. ${Math.round(100 * trainingShare(game, key))}% retained now.</em>`
-          : "";
         const price = prices[rank];
+        let overlap = "";
+        if (perk) {
+          const border = key === "defense" ? " on hostile borders" : "";
+          const share = trainingShare(game, key);
+          let effect = "";
+          if (share < 1) {
+            if (key === "army" || key === "defense") {
+              const amount = (n) =>
+                key === "army"
+                  ? startingArmyBonus(game, n)
+                  : Math.ceil(n * share);
+              const value = (n) =>
+                key === "army"
+                  ? n + (n === 1 ? " troop" : " troops")
+                  : n + "% defense";
+              effect = ` Now +${value(amount(rank))}.`;
+              if (price)
+                effect += ` Next rank +${value(amount(rank + 1))} total.`;
+            } else effect = ` Retains ${+(100 * share).toFixed(2)}% now.`;
+          }
+          overlap = `<em>From map 10, ${perks[perk][0]} reduces this bonus${border}.${effect}</em>`;
+        }
         const locked = requires && !progress.ranks[requires];
-        const canBuy = shopping && !locked && price && price <= progress.coins;
+        const canBuy = !locked && price && price <= progress.coins;
         const label = price
           ? price + " coins"
           : prices.length > 1
@@ -151,7 +171,7 @@ export function openStore({ game, progress, debug, onChange, groups }) {
   }
   list.onclick = (e) => {
     const key = e.target.dataset.buy;
-    if (shopping && key && purchase(progress, key)) {
+    if (!debug && key && purchase(progress, key)) {
       onChange();
       render();
       list

@@ -126,7 +126,7 @@ test("growth, streaks and fortified neighbors saturate even on a large board", (
   for (const [key, item] of Object.entries(purchases))
     trained.ranks[key] = item.prices.length;
   g.progress = trained;
-  assert.equal(rate(g, g.home), 12.8);
+  assert.equal(rate(g, g.home), 12.125);
   assert.ok(march(g, 1) > speed);
 });
 
@@ -257,4 +257,35 @@ test("permanent recruits stay tied to base output during a golden age", () => {
   const before = rate(g, g.home);
   Object.assign(g.progress.ranks, { recruitment: 5, industry: 5 });
   assert.equal(rate(g, g.home), before + 0.9);
+});
+
+test("military training tapers only against matching perks from map 10", () => {
+  const prior = stage(8);
+  const ranks = prior.progress.ranks;
+  Object.assign(ranks, { army: 5, speed: 5, reinforcement: 5 });
+  prior.factions[1].build.reserve = 4;
+  prior.factions[1].build.march = 2;
+  const nine = create(prior);
+  const ten = create(nine);
+  assert.equal(nine.home.n, 134);
+  assert.equal(ten.home.n, 127);
+  assert.equal(march(nine, 1), 62 * 1.5);
+  assert.equal(march(ten, 1), 62 * 1.4625);
+  assert.equal(march(ten, 1, ten.home), 62 * 1.8125);
+  upgrade(ten, 1, "reinforcement", 3);
+  assert.equal(march(ten, 1, ten.home), 62 * 2.3);
+  assert.equal(create(null, { progress: ten.progress }).home.n, 70);
+  assert.equal(ranks.army, 5);
+});
+
+test("Fortifications keep their full value away from hostile borders", () => {
+  const g = stage(11);
+  g.progress.ranks.defense = 5;
+  upgrade(g, 1, "frontline", 5);
+  const neighbors = [...g.home.neighbors.values()];
+  for (const c of neighbors) c.owner = 0;
+  g.home.capital = 0;
+  assert.equal(defenseBonus(g, g.home), 5);
+  neighbors[0].owner = 2;
+  assert.equal(defenseBonus(g, g.home), 10 + 40 + 2);
 });

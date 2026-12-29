@@ -49,20 +49,20 @@ test("map rewards scale, first-win bonuses pay once and regional phases do not p
   g.ends = true;
   clearMap(g, 0);
   clearMap(g, 0);
-  assert.equal(g.progress.coins, 75);
+  assert.equal(g.progress.coins, 60);
   const next = create(g);
   next.ends = true;
   clearMap(next, 2);
-  assert.equal(next.progress.coins, 105);
+  assert.equal(next.progress.coins, 84);
   assert.equal(next.income.maps, 2);
   next.stage = 10;
   next.regions = 1;
   clearMap(next, 2);
-  assert.equal(next.progress.coins, 105);
+  assert.equal(next.progress.coins, 84);
   next.phase = 1;
   next.rule = "boss";
   clearMap(next, 9);
-  assert.equal(next.progress.coins, 275);
+  assert.equal(next.progress.coins, 220);
 });
 
 test("only player marches crossing live caches get paid and each cache pays once", () => {

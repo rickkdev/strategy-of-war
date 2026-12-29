@@ -1332,11 +1332,8 @@ dialog button:focus-visible {
   }
 }
 
-#shop, .brief-shop, #pin[aria-pressed="true"] {
+.coins, #pin[aria-pressed="true"] {
   color: var(--gold);
-}
-.brief-shop {
-  margin: 10px auto 0;
 }
 #pin[hidden] {display:none}
 .earnings {margin:12px auto; font:16px Barlow; text-align:left;}
@@ -1347,7 +1344,7 @@ dialog button:focus-visible {
 @media (max-width: 1070px) {
   #help span { display: none; }
   .right { gap: 2px; }
-  #shop { padding: 4px; font-size: 14px; }
+  .coins { padding: 4px; font-size: 14px; }
 }
 @media (max-width: 420px) {
   header h1 { display: none; }

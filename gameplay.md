@@ -217,12 +217,12 @@ Win to carry your campaign build forward. Defeat ends the run. Coins, permanent 
 | First capture in play | 1 |
 | Rival eliminated | 10 |
 | Field cache | 5, 10 or 15 |
-| Entire numbered map cleared | 25 plus 5 per prior map |
-| First clear beyond your record | +50 |
-| Boss capital map cleared | +50 |
-| Hill or Survival map cleared | +15 |
+| Entire numbered map cleared | 20 plus 4 per prior map |
+| First clear beyond your record | +40 |
+| Boss capital map cleared | +40 |
+| Hill or Survival map cleared | +12 |
 
-Open **Upgrades** on the title screen or **Shop** during a battle. Prices below are coins per successive rank. **Refund military** returns the coins spent on military training and resets those ranks.
+Buy permanent upgrades only through **Upgrades** on the main menu. Use **Save and exit** to get there during a campaign. Prices below are coins per successive rank. **Refund military** returns the coins spent on military training and resets those ranks.
 
 ### Command
 

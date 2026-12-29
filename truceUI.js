@@ -105,7 +105,7 @@ export function trucePanel(enter, leave, openChest) {
       phase = null;
       box.hidden = !t;
       box.dataset.event = t?.type ?? "";
-      for (const el of document.querySelectorAll("#shop,#debug"))
+      for (const el of document.querySelectorAll("#debug"))
         el.inert = !!t;
       if (!t) return;
       prepareSite(g);

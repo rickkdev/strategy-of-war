@@ -75,6 +75,7 @@ import {
   create,
   createMap10Campaign,
   startingArmyBonus,
+  trainingPerks,
   dispatch,
   outerScale,
   step,
@@ -556,11 +557,8 @@ function frame(now) {
       );
       $("#details").insertAdjacentHTML(
         "beforeend",
-        (game.practice
-          ? "<p>Practice run · No coins earned</p>"
-          : results(game)) + '<button class="brief-shop">Spend coins</button>',
+        game.practice ? "<p>Practice run · No coins earned</p>" : results(game),
       );
-      $(".brief-shop").onclick = () => openShop();
       $("#details").insertAdjacentHTML(
         "beforeend",
         `<p>Best conquest chain · ${game.discovery.best}</p>`,
@@ -1529,6 +1527,11 @@ function briefing(unlocked) {
     row.append(copy);
     details.append(row);
   }
+  if (stage === 10 && !game.phase && Object.keys(trainingPerks).some(k => progress.ranks[k])) {
+    const note = document.createElement("p");
+    note.textContent = "From here on, matching campaign perks reduce military training bonuses. Check Upgrades in the main menu for current values.";
+    details.append(note);
+  }
   const risk = objectiveWarning(game);
   if (risk) {
     const caution = document.createElement("div");
@@ -1543,13 +1546,6 @@ function briefing(unlocked) {
             " for 60 seconds, your run ends.",
     );
     details.insertBefore(caution, details.lastElementChild);
-  }
-  if (!game.time) {
-    const shop = document.createElement("button");
-    shop.className = "brief-shop";
-    shop.textContent = "Upgrade shop · " + progress.coins + " coins";
-    shop.onclick = () => openShop();
-    details.append(shop);
   }
   $("#ok").textContent = game.time ? "Return to battle" : "Enter battle";
 }
@@ -1663,7 +1659,6 @@ $("#pin").onclick = () => {
   else pinning = !pinning;
   update();
 };
-$("#shop").onclick = () => openShop();
 let suspended, baseline;
 const selectedIds = readSetting("war-test-pool")?.split(",").map(Number) ?? [];
 const pool = new Set(
@@ -1795,10 +1790,10 @@ function showFinds() {
 }
 function openShop(sandbox = false) {
   const title = dialog.classList.contains("title-screen");
-  const session = title ? { ...game, ends: true } : game;
+  if (!sandbox && !title) return;
   let startRank = progress.ranks.army;
   const panel = openStore({
-    game: session,
+    game,
     progress: ownedProfile,
     debug: sandbox,
     groups,
@@ -1837,12 +1832,7 @@ function openShop(sandbox = false) {
         if (!testing) progress.ranks = ownedProfile.ranks;
         saveProgress();
       }
-      if (
-        !title &&
-        game.ends === null &&
-        game.home.owner === 1 &&
-        (sandbox || !game.phase)
-      ) {
+      if (sandbox && !title && game.ends === null && game.home.owner === 1) {
         const delta =
           startingArmyBonus(game, progress.ranks.army) -
           startingArmyBonus(game, startRank);
@@ -1853,9 +1843,6 @@ function openShop(sandbox = false) {
       update();
       if ($("#title-shop small"))
         $("#title-shop small").textContent = progress.coins + " coins";
-      if ($(".brief-shop") && game.ends === null)
-        $(".brief-shop").textContent =
-          "Upgrade shop · " + progress.coins + " coins";
     },
   });
   panel.addEventListener(
@@ -2285,7 +2272,7 @@ window.addEventListener("blur", () => {
 $("#help").onclick = () =>
   modal(
     "How to play",
-    "You command blue. March through gold coins before their countdown ends to collect them. First captures earn 1 coin, eliminating a rival earns 10, and clearing maps earns 25 plus 5 per prior map. First wins pay 50 extra, boss maps 50, special objectives 15. Spend coins before battle or in the main menu. Debug upgrades last until reset or reload. Each map has one handicap. Click its gold title under the factions for details. Maps 1 and 2 use conquest. From map 3, click the warning to center the map on a special objective. On Survival maps, losing the marked capital ends the run. In King of the Hill, the first side to hold the beacon for 60 uninterrupted seconds wins. Crowns mark original capitals. After eliminating all rivals, take the beacon on Hill or repel the final Survival wave. On regional maps the last two countries can surrender after the boss falls if you control 65% of the land, outnumber their garrisons four to one and no hostile marches remain. Remaining gray countries surrender automatically and grant first-capture XP.</p><p>Set the percentage once for all countries. Drag from any blue country and release over another country to attack or reinforce it. Release over water or your starting country to cancel. Your first order starts the clock. Open Shop to set automatic reinforcement after unlocking Quartermaster. Orders and Logistics appear as you unlock their controls.</p><p>Earn 10 XP for each country you take for the first time on a map. Pick one of three rewards at level-up. Common grants 1 rank, Rare 2, Epic 3 and Legendary 4. Before Fortune, starting odds are 50%, 30%, 15% and 5%. Once a level costs 80 XP, the odds improve to 20%, 40%, 30% and 10%. Level costs rise to 120 XP. Excess ranks grant 10s of Field drill each. Timed bonuses earned at victory start next battle. Skipping the animation leaves your rewards unchanged. Win to advance with your upgrades. Defeat ends the run. Click the XP bar for upgrades and evolution recipes. Click your commander to see permanent unlocks and select a commander for your next run. Use Freeze at level 2 to stop enemy marches for 4s, and Rally at level 3 to reinforce your weakest country. Starting on map 2, incidents happen every 30s. Every third map a truce pauses battle by 9s for a legendary prize. Keep defenders in your Survival capital. Set your percentage and drag from a blue castle to the rising stronghold. Leave your armies at home to abstain. Chain first conquests of defended neutrals or enemy lands within 8s for 5 troops at three and 10 at five.</p><p>Your troops defend with 10% extra strength in countries sharing a border with an enemy. Gold shields show total defense bonuses, including Fortress. Fortress and conquest streaks reset on a new map. Neutral borders do not count. Hold the line adds 8% per rank.</p><p>Capitals and gold stars recruit 3 troops per second, other countries recruit 2 before upgrades. Gray countries stay neutral until captured. Faction totals include marching troops.</p><p>Tap a hero badge to change the lead. Gold leads the next attack. Mage beats Soldier, Soldier beats Archer, Archer beats Mage. A counter adds 20% strength, a lone hero adds 10%. Failed assaults surrender their hero. Heroes lost en route return to the nearest friendly castle. Ordinary armies meeting en route cancel one for one. Ties leave the defender in control with zero troops. One surviving attacker takes the country.</p><p>Drag from water or a non-blue country to pan. Scroll over a fight or use + and − to zoom in for a closer view. Middle-drag or Alt-drag to pan anywhere. On regional maps starting at map 10, choose World to see the surrounding war. Faded countries can raid you. They become playable targets when you secure your region.",
+    "You command blue. March through gold coins before their countdown ends to collect them. First captures earn 1 coin, eliminating a rival earns 10, and clearing maps earns 20 plus 4 per prior map. First wins pay 40 extra, boss maps 40, special objectives 12. Spend coins in Upgrades on the main menu. Debug upgrades last until reset or reload. Each map has one handicap. Click its gold title under the factions for details. Maps 1 and 2 use conquest. From map 3, click the warning to center the map on a special objective. On Survival maps, losing the marked capital ends the run. In King of the Hill, the first side to hold the beacon for 60 uninterrupted seconds wins. Crowns mark original capitals. After eliminating all rivals, take the beacon on Hill or repel the final Survival wave. On regional maps the last two countries can surrender after the boss falls if you control 65% of the land, outnumber their garrisons four to one and no hostile marches remain. Remaining gray countries surrender automatically and grant first-capture XP.</p><p>Set the percentage once for all countries. Drag from any blue country and release over another country to attack or reinforce it. Release over water or your starting country to cancel. Your first order starts the clock. Open Upgrades in the main menu to set automatic reinforcement after unlocking Quartermaster. Orders and Logistics appear as you unlock their controls.</p><p>Earn 10 XP for each country you take for the first time on a map. Pick one of three rewards at level-up. Common grants 1 rank, Rare 2, Epic 3 and Legendary 4. Before Fortune, starting odds are 50%, 30%, 15% and 5%. Once a level costs 80 XP, the odds improve to 20%, 40%, 30% and 10%. Level costs rise to 120 XP. Excess ranks grant 10s of Field drill each. Timed bonuses earned at victory start next battle. Skipping the animation leaves your rewards unchanged. Win to advance with your upgrades. Defeat ends the run. Click the XP bar for upgrades and evolution recipes. Click your commander to see permanent unlocks and select a commander for your next run. Use Freeze at level 2 to stop enemy marches for 4s, and Rally at level 3 to reinforce your weakest country. Starting on map 2, incidents happen every 30s. Every third map a truce pauses battle by 9s for a legendary prize. Keep defenders in your Survival capital. Set your percentage and drag from a blue castle to the rising stronghold. Leave your armies at home to abstain. Chain first conquests of defended neutrals or enemy lands within 8s for 5 troops at three and 10 at five.</p><p>Your troops defend with 10% extra strength in countries sharing a border with an enemy. Gold shields show total defense bonuses, including Fortress. Fortress and conquest streaks reset on a new map. Neutral borders do not count. Hold the line adds 8% per rank.</p><p>Capitals and gold stars recruit 3 troops per second, other countries recruit 2 before upgrades. Gray countries stay neutral until captured. Faction totals include marching troops.</p><p>Tap a hero badge to change the lead. Gold leads the next attack. Mage beats Soldier, Soldier beats Archer, Archer beats Mage. A counter adds 20% strength, a lone hero adds 10%. Failed assaults surrender their hero. Heroes lost en route return to the nearest friendly castle. Ordinary armies meeting en route cancel one for one. Ties leave the defender in control with zero troops. One surviving attacker takes the country.</p><p>Drag from water or a non-blue country to pan. Scroll over a fight or use + and − to zoom in for a closer view. Middle-drag or Alt-drag to pan anywhere. On regional maps starting at map 10, choose World to see the surrounding war. Faded countries can raid you. They become playable targets when you secure your region.",
   );
 update();
 titleScreen().then(() => {
