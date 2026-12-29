@@ -78,7 +78,7 @@ export function muteMusic(value) {
 }
 export function chestMusic(duration = 8.5) {
   stopMusic();
-  if (!context || muted || document.hidden) {
+  if (!context || muted) {
     nowPlaying.textContent = muted ? "Sound muted" : "Audio unavailable";
     return;
   }
@@ -132,9 +132,6 @@ export function chestMusic(duration = 8.5) {
     });
   return stop;
 }
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopMusic();
-});
 
 export function setupMusic(onChange) {
   function select() {

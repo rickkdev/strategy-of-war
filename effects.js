@@ -1,5 +1,5 @@
 import { readyMusic, muteMusic, chestMusic, stopMusic } from "./music.js";
-import { readyBackground, syncBackground } from "./background.js";
+import { readyBackground, setChestOpen, syncBackground } from "./background.js";
 import { sprite } from "./art.js";
 import { perks, epicTable, rarityNames as labels } from "./game.js";
 import { preferences, savePreferences } from "./preferences.js";
@@ -217,9 +217,11 @@ export function clearTreasure() {
   cancelReveal?.();
   cancelReveal = undefined;
   stopMusic();
+  setChestOpen(false);
 }
 export function treasure(offers, pick, legendary = false) {
   clearTreasure();
+  setChestOpen(true);
   const body = document.querySelector("#details");
   body.innerHTML =
     '<div class="treasure">' +

@@ -1394,7 +1394,7 @@ debug.ontoggle = () => {
   if (!debug.open && !currentRoll) stopMusic();
 };
 setupMusic(() => (currentRoll ? replay() : chestMusic()));
-setupBackground($("#background-track"), stopMusic);
+setupBackground($("#background-track"));
 function checkProgress() {
   const action = progressAction(game);
   if (action === "reward") {

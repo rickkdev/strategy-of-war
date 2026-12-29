@@ -29,18 +29,18 @@ const tracks = [
 const fade = 0.25;
 let context, stage, playing, selector;
 let chestPlaying = false;
+let chestOpen = false;
 
 const saved = readSetting("background-track");
 let pin = tracks.find((track) => track.name === saved);
 
-export function setupBackground(field, stopChest) {
+export function setupBackground(field) {
   selector = field;
   for (const { name } of tracks) selector.add(new Option(name, name));
   selector.value = pin?.name ?? "";
   selector.onchange = () => {
     pin = tracks.find((track) => track.name === selector.value);
     storeSetting("background-track", pin?.name ?? null);
-    stopChest();
     syncBackground();
   };
 }
@@ -60,6 +60,11 @@ function mapTrack() {
   return tracks[(stage - 1) % tracks.length];
 }
 
+export function setChestOpen(value) {
+  chestOpen = value;
+  syncBackground();
+}
+
 export function setChestPlaying(value) {
   chestPlaying = value;
   syncBackground();
@@ -69,7 +74,7 @@ function setLevel(player, level) {
   const now = context.currentTime;
   const gain = player.volume.gain;
   gain.cancelAndHoldAtTime(now);
-  gain.linearRampToValueAtTime(level, now + fade);
+  gain.linearRampToValueAtTime(level, now + (chestOpen ? 0.015 : fade));
 }
 
 export async function syncBackground() {
@@ -78,7 +83,7 @@ export async function syncBackground() {
     stage && preferences.background && !preferences.muted && !document.hidden
       ? pin ?? mapTrack()
       : null;
-  const level = chestPlaying ? 0 : (0.18 * preferences.background) / 100;
+  const level = chestOpen || chestPlaying ? 0 : (0.18 * preferences.background) / 100;
   if (playing?.track === track) {
     if (playing.source) setLevel(playing, level);
     return;
