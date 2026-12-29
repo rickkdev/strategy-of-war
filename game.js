@@ -315,6 +315,8 @@ export const outerScale = 6;
 export function create(previous, options = {}) {
   const expanding = previous && previous.phase < previous.regions;
   const stage = expanding ? previous.stage : (previous?.stage ?? 0) + 1;
+  const start = previous?.stage === 1 ? 0 : previous?.phaseStart;
+  const phaseStart = !previous ? 0 : start == null ? null : start + previous.time;
   const phase = expanding ? previous.phase + 1 : 0;
   const regions = expanding ? previous.regions : regionCount(stage);
   const allied =
@@ -378,6 +380,8 @@ export function create(previous, options = {}) {
     academyCredit: previous?.academyCredit ?? 0,
     stage,
     phase,
+    phaseStart,
+    mapArrival: expanding ? previous.mapArrival ?? null : phaseStart,
     regions,
     cores,
     officer,

@@ -235,3 +235,28 @@ export function eventDescription(g) {
   }
   return g.noticeUntil > g.time ? g.notice : "";
 }
+
+export function readBestRun(value) {
+  try {
+    const best = JSON.parse(value);
+    if (
+      Number.isSafeInteger(best?.stage) && best.stage > 0 &&
+      (best.seconds === null ||
+        (Number.isSafeInteger(best.seconds) && best.seconds >= 0))
+    ) return best;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function newBestRun(game, best) {
+  const { stage, mapArrival } = game;
+  const seconds = stage === 1 ? 0 : mapArrival == null ? null : Math.round(mapArrival);
+  if (
+    !best || stage > best.stage ||
+    (stage === best.stage && seconds !== null &&
+      (best.seconds === null || seconds < best.seconds))
+  ) return { stage, seconds };
+  return null;
+}

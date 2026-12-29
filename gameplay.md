@@ -210,7 +210,7 @@ Both ingredients activate these effects automatically in regular campaigns. Sele
 
 ## Permanent upgrades
 
-Win to carry your campaign build forward. Defeat ends the run. Coins, permanent purchases, best map and unlocked commanders survive. Your campaign saves automatically in this browser. After a reload, choose **Continue campaign** on the main menu. Clearing site data removes both your campaign and permanent progress.
+Win to carry your campaign build forward. Defeat ends the run. The main menu shows the highest map you reached and the in-game time it took to get there. Reach the same map faster to beat your time. Practice and debug runs don’t count. Coins, permanent purchases, best map and unlocked commanders survive. Your campaign saves automatically in this browser. After a reload, choose **Continue campaign** on the main menu. Clearing site data removes both your campaign and permanent progress.
 
 | Coin source | Base reward |
 | --- | --- |

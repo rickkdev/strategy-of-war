@@ -40,6 +40,8 @@ import { mountLogistics } from "./logistics.js";
 import { campaignIncome, clearMap, drawCoin, results } from "./coins.js";
 import {
   officers,
+  readBestRun,
+  newBestRun,
   objectiveText,
   objectiveWarning,
   eventDescription,
@@ -162,6 +164,15 @@ function saveProgress() {
   $("#balance").textContent = progress.coins;
 }
 let record = Number(readSetting("war-best")) || 0;
+const bestRunKey = "war-best-run";
+const storedRun = readSetting(bestRunKey);
+let bestRun = readBestRun(storedRun);
+if (storedRun === null) {
+  if (Number.isSafeInteger(record) && record > 0)
+    bestRun = { stage: record + 1, seconds: null };
+  storeSetting(bestRunKey, JSON.stringify(bestRun));
+}
+let newRecord = null;
 let officer = Number(readSetting("war-officer")) || 0;
 if (!officers[officer] || officers[officer].unlock > record) officer = 0;
 const alertButton = $("#objective-alert");
@@ -514,11 +525,18 @@ function superseded() {
   return campaignActive && owner && owner !== sessionId;
 }
 window.addEventListener("storage", (event) => {
+  if (event.key === bestRunKey) bestRun = readBestRun(event.newValue);
   if (event.key === sessionKey && superseded()) {
     campaignActive = false;
     location.reload();
   }
 });
+
+function runLabel({ stage, seconds }) {
+  if (seconds === null) return `Map ${stage} · Time unavailable`;
+  const minutes = Math.floor(seconds / 60);
+  return `Map ${stage} in ${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+}
 
 let nextSave = 0;
 function snapshot() {
@@ -527,7 +545,15 @@ function snapshot() {
 function autosave() {
   if (!campaignActive || suspended || game.practice || superseded()) return;
   nextSave = performance.now() + 5000;
-  if (game.ends === false) campaignActive = false;
+  if (game.ends === false) {
+    campaignActive = false;
+    newRecord = newBestRun(game, bestRun);
+    if (newRecord) {
+      bestRun = newRecord;
+      if (!storeSetting(bestRunKey, JSON.stringify(bestRun)))
+        newRecord = { ...bestRun, unsaved: true };
+    }
+  }
   const current = game;
   writeCampaign(campaignActive ? snapshot() : null).catch(() => {
     if (game === current) {
@@ -588,7 +614,7 @@ function frame(now) {
     if (earned || now >= nextSave || game.ends === false) autosave();
     if (game.ends === false && now >= revealAt) {
       modal(
-        "Run ended",
+        newRecord ? "New high score!" : "Run ended",
         (game.objective === "survival"
           ? game.home.name + " fell. "
           : game.objective === "hill" &&
@@ -603,6 +629,11 @@ function frame(now) {
           ". Start a new campaign?",
         true,
       );
+      if (newRecord)
+        $("#details").insertAdjacentHTML(
+          "afterbegin",
+          `<div class="award">${runLabel(newRecord)}${newRecord.unsaved ? "<br>Could not save this record" : ""}</div>`,
+        );
       $("#details").insertAdjacentHTML(
         "beforeend",
         game.practice ? "<p>Practice run · No coins earned</p>" : results(game),
@@ -1670,6 +1701,7 @@ function resetDisabledOrders() {
   if (!progress.ranks.tactics) game.orders.queue = [];
 }
 function loadMap(next) {
+  newRecord = null;
   group.clear();
   pinning = false;
   cancelDrag();
@@ -2157,6 +2189,9 @@ function launchTest(mode) {
 function showTitle() {
   setBackgroundStage(null);
   const run = saved?.game;
+  const best = bestRun
+    ? "Personal best · " + runLabel(bestRun)
+    : "Campaigns autosave in this browser";
   menuPage(
     "Strategy of War",
     `
@@ -2171,7 +2206,7 @@ function showTitle() {
         <button id="title-debug">Debug playtests<small>30 evolutions + scenarios</small></button>
         <button id="title-shop">Upgrades <small>${progress.coins} coins</small></button>
       </div>
-      <div class="record">${saveError || (record ? "Best map cleared · " + record : "Campaigns autosave in this browser")}</div>
+      <div class="record">${saveError || best}</div>
     </div>`,
   );
   dialog.classList.add("title-screen");

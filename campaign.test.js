@@ -13,6 +13,8 @@ import {
   defenseBonus,
 } from "./game.js";
 import {
+  newBestRun,
+  readBestRun,
   objectiveWarning,
   useAbility,
   checkObjective,
@@ -323,4 +325,33 @@ test("survival warns about the named capital before the first wave and flags inc
   checkObjective(g);
   assert.equal(g.ends, false);
   assert.equal(objectiveWarning(g), null);
+});
+
+test("record time stops at map entry and includes all prior regions", () => {
+  const first = create();
+  assert.deepEqual(newBestRun(first, null), { stage: 1, seconds: 0 });
+  first.time = 61.2;
+  let g = create(first);
+  while (g.stage < 10) g = create(g);
+  g.time = 25.5;
+  const next = create(structuredClone(g));
+  next.time = 42;
+  const best = newBestRun(next, null);
+  assert.deepEqual(best, { stage: 10, seconds: 61 });
+  assert.deepEqual(newBestRun(create(next), best), { stage: 11, seconds: 129 });
+});
+
+test("only higher maps or faster arrivals replace a saved best", () => {
+  const best = readBestRun('{"stage":3,"seconds":100}');
+  assert.equal(newBestRun({ stage: 2, mapArrival: 10 }, best), null);
+  assert.equal(newBestRun({ stage: 3, mapArrival: 100 }, best), null);
+  assert.equal(newBestRun({ stage: 3, mapArrival: 110 }, best), null);
+  assert.deepEqual(newBestRun({ stage: 3, mapArrival: 90 }, best), {
+    stage: 3, seconds: 90,
+  });
+  const legacy = newBestRun({ stage: 4 }, best);
+  assert.deepEqual(legacy, { stage: 4, seconds: null });
+  assert.equal(newBestRun({ stage: 4, mapArrival: 200 }, legacy).seconds, 200);
+  assert.equal(readBestRun('{"stage":4,"seconds":-1}'), null);
+  assert.equal(readBestRun("invalid"), null);
 });
