@@ -1,3 +1,4 @@
+import { mapRandom } from "./world.js";
 import { notify, owned } from "./campaign.js";
 
 export function campaignIncome() {
@@ -39,7 +40,7 @@ export function clearMap(g, best) {
   );
 }
 
-export function spawnCoin(g, random = Math.random) {
+export function spawnCoin(g, random = mapRandom(g, "coin", g.coinIndex)) {
   const sources = owned(g);
   if (!sources.length) return;
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -54,10 +55,11 @@ export function spawnCoin(g, random = Math.random) {
     const x = from.x + (to.x - from.x) * t,
       y = from.y + (to.y - from.y) * t;
     if (g.lands.some((c) => Math.hypot(x - c.x, y - c.y) < 52)) continue;
+    const value = g.race ? mapRandom(g, "coin-value", g.coinIndex) : random;
     g.coin = {
       x,
       y,
-      value: 5 + Math.floor(random() * 3) * 5,
+      value: 5 + Math.floor(value() * 3) * 5,
       expires: g.time + 14,
     };
     return;
@@ -69,7 +71,8 @@ export function tickCoins(g) {
   if (g.coin && g.time >= g.coin.expires) g.coin = null;
   if (g.time >= g.nextCoin) {
     spawnCoin(g);
-    g.nextCoin = g.time + 18 + Math.random() * 12;
+    if (g.race) g.coinIndex++;
+    g.nextCoin = g.time + 18 + mapRandom(g, "coin-delay", g.coinIndex)() * 12;
   }
 }
 

@@ -7,15 +7,8 @@ import { makePlayer } from "./player.js";
 import { phase, sample, outcome } from "./metrics.js";
 import { start, shop, nextPhase } from "./setup.js";
 
-// Mulberry32. Each synchronous run owns its worker's Math.random until finally.
-export function stream(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let x = Math.imul(seed ^ (seed >>> 15), seed | 1);
-    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { stream } from "../world.js";
+export { stream };
 
 export function simulate(
   config,

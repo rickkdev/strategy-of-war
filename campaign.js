@@ -1,3 +1,4 @@
+import { mapRandom } from "./world.js";
 export const officers = [
   {
     name: "Marshal",
@@ -94,7 +95,7 @@ export function useAbility(g, key) {
 export function eventTick(g) {
   if (g.stage < 2 || g.tick % 30 || g.tick === 0) return;
   const pool = g.lands.filter((c) => !c.capital && !c.core && c !== g.beacon);
-  const c = pool[Math.floor(Math.random() * pool.length)];
+  const c = pool[Math.floor(mapRandom(g, "incident", g.tick)() * pool.length)];
   if (!c) return;
   switch ((g.stage + g.tick / 30 + g.phase) % 3) {
     case 0:

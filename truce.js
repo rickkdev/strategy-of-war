@@ -1,3 +1,4 @@
+import { mapRandom } from "./world.js";
 import { rewardPool, rewardText, upgrade, distance, march, recruit } from "./game.js";
 import { eventOutcome } from "./evolutions.js";
 
@@ -72,7 +73,7 @@ export const travelTime = (from, site) =>
 export function startTruce(g, type, closeContest = false) {
   if (g.truce || g.sweep || g.ends !== null || g.background) return;
   const options = Object.keys(events).filter((key) => key !== g.lastTruce);
-  type ??= options[Math.floor(Math.random() * options.length)];
+  type ??= options[Math.floor(mapRandom(g, "truce")() * options.length)];
   const ids = [...new Set(g.lands.map((c) => c.owner).filter(Boolean))].sort(
     (a, b) => a - b,
   );
@@ -232,11 +233,12 @@ function finish(g) {
     if (t.type === "devourer") {
       // Save the draw before the reveal so reloading cannot reroll the chest.
       const keys = ["muster", "reserve", "frontline", "rally"];
-      if (castles(g, t.winner).some((c) => c.star)) keys.push("industry");
-      const pool = rewardPool(g.factions[t.winner], keys);
+      if (g.race || castles(g, t.winner).some((c) => c.star)) keys.push("industry");
+      const pool = g.race ? keys : rewardPool(g.factions[t.winner], keys);
+      const random = mapRandom(g, "chest");
       t.chest = Array.from(
         { length: 3 },
-        () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
+        () => pool.splice(Math.floor(random() * pool.length), 1)[0],
       );
       if (t.winner !== 1) {
         const immediate = t.chest.find((key) =>

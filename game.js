@@ -14,7 +14,7 @@ import { campaignIncome, earn, tickCoins, collectCoin } from "./coins.js";
 import { stepCommands } from "./commands.js";
 import { reinforce, logisticsCapture } from "./logistics.js";
 import { profile, startingTroopsPerRank } from "./progression.js";
-import { generateWorld, realmName, enemyCount, regionCount } from "./world.js";
+import { mapRandom, generateWorld, realmName, enemyCount, regionCount } from "./world.js";
 import {
   officers,
   objectiveFor,
@@ -318,6 +318,9 @@ export function create(previous, options = {}) {
   const start = previous?.stage === 1 ? 0 : previous?.phaseStart;
   const phaseStart = !previous ? 0 : start == null ? null : start + previous.time;
   const phase = expanding ? previous.phase + 1 : 0;
+  const race = previous?.race ?? options.race;
+  const board = { race, stage, phase };
+  const random = mapRandom(board, "map");
   const regions = expanding ? previous.regions : regionCount(stage);
   const allied =
     !regions && ((stage % 2 === 1 && stage >= 5) || stage % 6 === 0);
@@ -363,6 +366,7 @@ export function create(previous, options = {}) {
     if (second) factions[1].build[second] = 1;
   }
   const g = {
+    ...(race && { race, coinIndex: 0 }),
     discovery: previous?.discovery,
     lastTruce: previous?.lastTruce,
     truceStage: previous?.truceStage,
@@ -375,7 +379,7 @@ export function create(previous, options = {}) {
     priority: null,
     defeated: new Set(),
     income: previous?.income ?? campaignIncome(),
-    nextCoin: 5 + Math.random() * 5,
+    nextCoin: 5 + mapRandom(board, "coin-delay", 0)() * 5,
     coin: null,
     academyCredit: previous?.academyCredit ?? 0,
     stage,
@@ -386,7 +390,7 @@ export function create(previous, options = {}) {
     cores,
     officer,
     nameCursor: previous?.nameCursor ?? 0,
-    seed: previous?.seed ?? Math.floor(Math.random() * 1e8),
+    seed: race?.seed ?? previous?.seed ?? Math.floor(Math.random() * 1e8),
     realm: realmName(stage, phase),
     objective: objectiveFor(stage),
     freezeUntil: 0,
@@ -410,9 +414,9 @@ export function create(previous, options = {}) {
           ? 9
           : (stage === 2 ? 6 : stage === 3 ? 4 : 1.8) +
             (i % 5) * (stage < 4 || stage === 5 ? 2 : 0.6) +
-            Math.random() * 1.5,
-      pace: 0.9 + Math.random() * 0.25,
-      commitment: 60 + Math.min(19, (stage - 1) * 1.5) + Math.random() * 9,
+            random() * 1.5,
+      pace: 0.9 + random() * 0.25,
+      commitment: 60 + Math.min(19, (stage - 1) * 1.5) + random() * 9,
       pending: [],
     })),
     units: [],
@@ -451,7 +455,7 @@ export function create(previous, options = {}) {
   } else {
     g.lands = generateWorld(g, countries).map(
       ([name, x, y, owner = 0, core], i) => {
-        const star = i === 8 || (stage > 1 && !owner && Math.random() < 0.22);
+        const star = i === 8 || (stage > 1 && !owner && random() < 0.22);
         return {
           name,
           core: !!core,
@@ -470,7 +474,7 @@ export function create(previous, options = {}) {
                 ? [17, 25, 0, 0, 12, 16, 19, 21, 30, 14, 20, 19, 18, 22][i]
                 : 12 +
                   Math.min(12, Math.max(0, stage - 3)) +
-                  Math.floor(Math.random() * 17),
+                  Math.floor(random() * 17),
           rate: core ? 6 : owner || star ? 3 : 2,
           heldSince: 0,
           blockedUntil: 0,
@@ -650,7 +654,7 @@ function capture(g, c, id, from) {
   if (id !== 1 && f.xp >= f.need) {
     levelUp(f, 60);
     const ai = g.commanders.find((a) => a.id === id);
-    const [draw] = rollRewards(f);
+    const [draw] = rollRewards(f, mapRandom(g, "ai-reward", id, f.level));
     const key = ai && rivalPerk(f, ai);
     upgrade(g, id, key ?? draw.key, draw.rank);
   }
@@ -715,11 +719,13 @@ export function attackStrength(n, power = 100) {
 function command(g, ai) {
   if (g.time < ai.next) return;
   const { id, pending } = ai;
+  if (g.race) ai.turn = (ai.turn ?? 0) + 1;
+  const random = mapRandom(g, "ai", id, ai.turn);
   const interval =
     g.stage === 1 ? 8 : g.stage <= 3 ? 6 : Math.max(1.8, 3.3 - g.stage * 0.12);
   ai.next =
-    g.time + interval * ai.pace + Math.random() * (g.stage < 4 ? 2.5 : 0.8);
-  if (!pending.length) think(g, ai);
+    g.time + interval * ai.pace + random() * (g.stage < 4 ? 2.5 : 0.8);
+  if (!pending.length) think(g, ai, random);
   const order = pending.shift();
   if (!order) return;
   const { from, to, owner, percent } = order;
@@ -744,9 +750,9 @@ function command(g, ai) {
     if (index > 0) from.heroes.unshift(...from.heroes.splice(index, 1));
   }
   send(g, from, to, percent);
-  if (pending.length) ai.next = g.time + 0.55 + Math.random() * 1.1;
+  if (pending.length) ai.next = g.time + 0.55 + random() * 1.1;
 }
-function think(g, ai) {
+function think(g, ai, random) {
   const { id, pending, commitment } = ai;
   const owned = g.lands.filter((c) => c.owner === id && !keepCounter(g, ai, c));
   const inbound = (c) =>
@@ -792,7 +798,7 @@ function think(g, ai) {
         d * (c.owner ? 0.075 : 0.044) -
         c.rate * 5 -
         (trained && c.star ? 14 : 0) +
-        Math.random() * 12 -
+        random() * 12 -
         (c === g.beacon
           ? 32 + (c.owner ? Math.min(70, g.time - g.holdStart) : 0)
           : 0) -
@@ -826,7 +832,7 @@ function think(g, ai) {
         92,
         Math.round(
           commitment +
-            Math.random() * 10 -
+            random() * 10 -
             5 +
             (trained && ai.personality === "raider" ? 5 : 0),
         ),
@@ -899,7 +905,7 @@ function surrender(g, dt) {
 function raid(g) {
   const local = new Set(g.lands.filter((c) => c.owner > 1).map((c) => c.owner));
   const sources = g.outer.lands.filter((c) => local.has(c.owner) && c.n >= 32);
-  const from = sources[Math.floor(Math.random() * sources.length)];
+  const from = sources[Math.floor(mapRandom(g, "raid", g.tick)() * sources.length)];
   if (!from) return;
   const x = 550 + (from.x - 550) * outerScale;
   const y = 325 + (from.y - 325) * outerScale;

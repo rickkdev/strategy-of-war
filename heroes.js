@@ -1,3 +1,4 @@
+import { mapRandom } from "./world.js";
 import { active, feat, fortified, trigger } from "./evolutions.js";
 
 export const beats = { mage: "soldier", soldier: "archer", archer: "mage" };
@@ -14,8 +15,9 @@ export function seedHeroes(g) {
     if (c.heroes) continue;
     c.heroes = [];
     if (!c.star) continue;
-    c.doubleStar = Math.random() < rules.doubleChance;
-    const first = Math.floor(Math.random() * types.length);
+    const random = mapRandom(g, "hero", i);
+    c.doubleStar = random() < rules.doubleChance;
+    const first = Math.floor(random() * types.length);
     for (let j = 0; j < (c.doubleStar ? 2 : 1); j++)
       c.heroes.push({
         id: [g.stage, g.phase, i, j].join("-"),

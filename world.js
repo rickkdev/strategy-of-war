@@ -1,3 +1,25 @@
+// Mulberry32. Each draw sequence belongs to one opportunity.
+export function stream(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), seed | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function keyedStream(seed, ...parts) {
+  for (const ch of parts.join(":"))
+    seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+  return stream(seed);
+}
+
+export function mapRandom(g, ...parts) {
+  return g.race
+    ? keyedStream(g.race.seed, g.stage, g.phase, ...parts)
+    : Math.random;
+}
+
 const roots =
   "Ash Bright Cloud Dawn Ember Frost Gale High Iron Jade Kings Lake Mist Night Oak Pine Quartz Red Silver Thorn Umber Vale West Yew Zephyr Black Cold Deep East Fair Grey Hollow North Rose South White".split(
     " ",
@@ -44,7 +66,7 @@ export function generateWorld(g, opening) {
     return opening.map(([name, x, y, id]) => [name, x, y, id <= 2 ? id : 0]);
   const { stage, phase, enemies, cores } = g;
   let seed = (stage * 7159 + phase * 2473 + g.seed) >>> 0;
-  const rand = () => {
+  const rand = g.race ? mapRandom(g, "layout") : () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
