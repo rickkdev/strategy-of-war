@@ -68,27 +68,31 @@ function chestRoll(bonus = false) {
   bus.connect(audio.destination);
   const tone = (...args) => ping(...args, bus);
   if (bonus) {
-    tone(196, 65, 0.42, 0.16, 0, "sine");
-    for (const [i, hz] of [587, 880, 1175, 1760].entries()) {
-      const at = i * 0.085;
-      tone(hz, hz, 0.95, 0.095, at, "sine");
-      tone(hz * 2.01, hz * 2, 0.48, 0.024, at, "sine");
+    // Leave a short silence before the final reel lock.
+    const build = bonusDuration / 1000 - 0.16;
+    tone(340, 48, 0.65, 0.24, 0, "triangle");
+    tone(1880, 360, 0.54, 0.09, 0, "sine");
+    tone(160, 1760, build, 0.065, 0, "sine");
+    for (let t = 0.18; t < build - 0.1; ) {
+      const progress = t / build;
+      tone(185, 62, 0.24, 0.22, t, "triangle");
+      tone(330 + 610 * progress, 220, 0.14, 0.09, t, "sine");
+      t += 0.07 + 0.39 * (1 - progress) ** 2;
     }
   } else {
     tone(175, 46, 0.38, 0.15, 0, "triangle");
     tone(1450, 380, 0.075, 0.045, 0.29, "square");
     tone(240, 1660, 0.32, 0.052, 0.32, "triangle");
-  }
-  // Schedule on the audio clock so busy animation frames can't bunch up ticks.
-  const duration = (bonus ? bonusDuration : spinDuration(2)) / 1000;
-  for (let t = bonus ? 0.35 : 0, i = 0; t < duration; i++) {
-    const progress = t / duration;
-    const at = (bonus ? 0 : spinDelay / 1000) + t;
-    const pitch = ((bonus ? 870 : 620) + 780 * progress) * (i % 2 ? 1.18 : 1);
-    tone(pitch, pitch * 1.52, 0.073, 0.032, at, "square");
-    tone(285, 85, 0.045, 0.075, at, "triangle");
-    tone(pitch * 2.08, pitch * 2, 0.1, 0.022, at + 0.009, "sine");
-    t += 0.068 + 0.14 * progress ** 3;
+    const duration = spinDuration(2) / 1000;
+    for (let t = 0, i = 0; t < duration; i++) {
+      const progress = t / duration;
+      const at = spinDelay / 1000 + t;
+      const pitch = (620 + 780 * progress) * (i % 2 ? 1.18 : 1);
+      tone(pitch, pitch * 1.52, 0.073, 0.032, at, "square");
+      tone(285, 85, 0.045, 0.075, at, "triangle");
+      tone(pitch * 2.08, pitch * 2, 0.1, 0.022, at + 0.009, "sine");
+      t += 0.068 + 0.14 * progress ** 3;
+    }
   }
   return () => {
     bus.gain.setTargetAtTime(0, audio.currentTime, 0.005);
@@ -312,7 +316,7 @@ export function treasure(offers, pick, legendary = false) {
   stopRoll = chestRoll();
   const second = spinDelay + spinDuration(2) + pause;
   const bonus = !legendary && offers.some((o) => o.rank >= 3);
-  stopTrack = chestMusic((second + (bonus ? bonusDuration + 1200 : 0)) / 1000);
+  stopTrack = chestMusic(second / 1000);
   if (!bonus) {
     later(second, finish);
     return;
