@@ -26,9 +26,24 @@ const tracks = [
   url: "./assets/background/" + String(index + 1).padStart(2, "0") + ".mp3",
 }));
 
+const combatSounds = [
+  "Original drums",
+  "Taiko",
+  "Shield wall",
+  "Distant steel",
+  "Cavalry",
+  "Marching snare",
+  "Arrow volley",
+  "Armored march",
+  "Hollow wood",
+  "Rolling thunder",
+  "Blade swings",
+];
+const combat = document.querySelector("#combat-sound");
+const listen = document.querySelector("#combat-listen");
 const fade = 0.25;
 let context, stage, playing, selector;
-let drums;
+let combatBuffer, combatRequest;
 let chestPlaying = false;
 let chestOpen = false;
 
@@ -36,6 +51,14 @@ const saved = readSetting("background-track");
 let pin = tracks.find((track) => track.name === saved);
 
 export function setupBackground(field) {
+  const savedSound = readSetting("combat-sound");
+  for (const name of combatSounds) combat.add(new Option(name, name));
+  if (combatSounds.includes(savedSound)) combat.value = savedSound;
+  combat.onchange = () => {
+    storeSetting("combat-sound", combat.value);
+    loadCombatSound(true);
+  };
+  listen.onclick = () => battlePulse(true);
   selector = field;
   for (const { name } of tracks) selector.add(new Option(name, name));
   selector.value = pin?.name ?? "";
@@ -48,25 +71,47 @@ export function setupBackground(field) {
 
 export function readyBackground(audio) {
   context = audio;
-  fetch("./assets/combat.mp3")
-    .then((response) => response.arrayBuffer())
-    .then((bytes) => audio.decodeAudioData(bytes))
-    .then((buffer) => {
-      drums = buffer;
-    })
-    .catch(() => {});
+  loadCombatSound();
   syncBackground();
 }
 
-export function battlePulse() {
-  if (!drums || !playing?.volume || chestOpen || chestPlaying) return;
+async function loadCombatSound(preview = false) {
+  playing?.pulse?.stop();
+  combatBuffer = null;
+  listen.disabled = true;
+  listen.textContent = "Loading…";
+  combatRequest?.abort();
+  const request = new AbortController();
+  combatRequest = request;
+  const index = combat.selectedIndex;
+  const url = index ? "./assets/combat/" + index + ".mp3" : "./assets/combat.mp3";
+  try {
+    const response = await fetch(url, { signal: request.signal });
+    if (!response.ok) throw Error("Missing combat sound");
+    const buffer = await context.decodeAudioData(await response.arrayBuffer());
+    if (request.signal.aborted) return;
+    combatBuffer = buffer;
+    listen.disabled = false;
+    listen.textContent = "Listen to fight";
+    if (preview) battlePulse(true);
+  } catch {
+    if (!request.signal.aborted) listen.textContent = "Sound unavailable";
+  }
+}
+
+export function battlePulse(preview = false) {
+  if (!combatBuffer || !playing?.volume || chestOpen || chestPlaying) return;
   const now = context.currentTime;
-  if (now < playing.nextPulse) return;
-  playing.nextPulse = now + 9;
+  if (!preview) {
+    if (now < playing.nextPulse) return;
+    playing.nextPulse = now + 9;
+  }
+  playing.pulse?.stop();
   const source = context.createBufferSource();
-  source.buffer = drums;
+  source.buffer = combatBuffer;
   source.connect(playing.volume);
   source.start();
+  playing.pulse = source;
 }
 
 export function setBackgroundStage(value) {
