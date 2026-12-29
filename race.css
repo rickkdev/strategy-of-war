@@ -15,7 +15,7 @@
 #race-lobby label {
   text-align: left;
 }
-#race-lobby :is(input, select) {
+#race-lobby input {
   min-width: 0;
   background: #100e20;
   color: #fff3d4;
@@ -65,8 +65,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.race-players > div,
-.race-ranks {
+.race-players > div {
   background: #100f20;
   border: 1px solid #665269;
   padding: 10px;
@@ -76,23 +75,126 @@
   display: block;
   color: #ddd2e9;
 }
+#race-lobby[open]:has(.race-upgrades) {
+  width: min(840px, 96vw);
+  gap: 12px;
+}
+.race-upgrades {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.race-upgrades .race-row span {
+  color: #c9c1db;
+  font-size: 14px;
+}
+.race-upgrades .race-row button {
+  flex: 1 1 20%;
+  padding: 0 6px;
+}
 .race-ranks {
-  text-align: left;
-  min-height: 95px;
+  display: grid;
+  gap: 5px;
   max-height: 36dvh;
   overflow: auto;
-  padding-block: 0;
+  text-align: left;
+  color: #d3c7e4;
+  font: 14px Inter;
 }
-.race-ranks .race-row {
-  padding: 5px 0;
-  flex-wrap: nowrap;
+.race-icons {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 4px;
 }
-.race-ranks .race-row + .race-row {
-  border-top: 1px solid #382842;
+#race-lobby .race-icons button {
+  position: relative;
+  padding: 0;
+  height: auto;
+  aspect-ratio: 1;
+  background: #1c1b31;
+  border-color: #514963;
+  color: #bbb7ce;
+  box-shadow: none;
 }
-.race-ranks select {
-  flex: none;
-  opacity: 1;
+.race-icons svg {
+  width: 76%;
+  height: 76%;
+}
+#race-lobby .race-icons [aria-pressed="true"] {
+  color: #a4ffeb;
+  background: #163f43;
+  border-color: #62d9c1;
+}
+.race-icons [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  border: 4px solid transparent;
+  border-top-color: #7fffe0;
+  border-right-color: #7fffe0;
+}
+.race-icons button span {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  background: #112931;
+  color: #ffdf89;
+  font: bold 12px Inter;
+  padding: 0 3px;
+}
+#race-lobby .race-icons button:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--gold);
+}
+.race-icons button[aria-disabled="true"] {
+  cursor: help;
+}
+.race-info {
+  background: #100f20;
+  padding: 10px 12px;
+  text-align: left;
+  color: #ddd2e9;
+  font: 14px/1.4 Inter;
+  min-height: 80px;
+  border-left: 3px solid var(--rim);
+}
+.race-info b {
+  color: var(--gold);
+}
+@media (max-width: 700px) {
+  .race-icons {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .race-upgrades .race-row button {
+    flex-basis: 40%;
+  }
+  #race-lobby[open]:has(.race-upgrades) {
+    gap: 8px;
+    padding: 10px;
+    max-height: 98dvh;
+  }
+  #race-lobby:has(.race-upgrades) h2 {
+    padding: 0;
+  }
+  #race-lobby:has(.race-upgrades) h2::after {
+    display: none;
+  }
+  .race-upgrades {
+    gap: 7px;
+  }
+  .race-ranks {
+    max-height: max(150px, 100dvh - 465px);
+  }
+  .race-icons button {
+    max-height: 44px;
+  }
+  .race-info {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
 }
 .race-error {
   color: #ffb498;

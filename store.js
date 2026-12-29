@@ -54,7 +54,7 @@ const glyph = {
   spoils: "M16 6a10 10 0 1 0 .1 0zM16 10l5 6-5 6-5-6z",
 };
 
-function badge(key) {
+export function badge(key) {
   return `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor"
     stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[key] ?? glyph.fortune}"/></svg>`;
 }

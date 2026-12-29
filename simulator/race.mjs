@@ -141,20 +141,40 @@ try {
   await click(b, "Join room");
   await click(b, "Ready");
   await b.getByRole("button", { name: "Unready", exact: true }).waitFor();
-  await click(a, "Custom");
+  const selected = (p, count) =>
+    p.waitForFunction(
+      (n) =>
+        document.querySelectorAll('.race-icons [aria-pressed="true"]')
+          .length === n,
+      count,
+    );
+  await screenshot(a, "initial-picker");
+  await click(a, "No upgrades");
   await b.getByRole("button", { name: "Ready", exact: true }).waitFor();
-  await a.locator('[name="priority"]').selectOption("1");
-  await b.waitForFunction(
-    () => document.querySelector('[name="quartermaster"]').value === "1",
+  await selected(b, 0);
+  await a.locator('[name="priority"]').hover();
+  await a
+    .locator(".race-info")
+    .getByText(/Requires Quartermaster/)
+    .waitFor();
+  await a.locator('[name="priority"]').click();
+  await selected(b, 2);
+  assert.equal(
+    await b.locator('[name="quartermaster"]').getAttribute("aria-pressed"),
+    "true",
   );
-  await click(a, "All");
-  await b.waitForFunction(
-    () => document.querySelector('[name="army"]').value === "5",
-  );
-  await a.waitForFunction(
-    () => document.querySelector('[name="army"]').value === "5",
-  );
+  await a.locator('[name="quartermaster"]').click();
+  await selected(b, 0);
+  await click(a, "Medium");
+  await selected(b, 18);
+  await a.locator('[name="army"]').hover();
   await screenshot(a, "lobby");
+  await b.setViewportSize({ width: 390, height: 844 });
+  await screenshot(b, "picker-mobile");
+  await b.setViewportSize({ width: 1360, height: 840 });
+  await click(a, "All in");
+  await selected(b, 37);
+  await selected(a, 37);
   async function start() {
     for (const p of players) await click(p, "Ready");
     await click(a, "Start race");

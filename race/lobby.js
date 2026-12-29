@@ -1,4 +1,5 @@
-import { purchases, previewRanks } from "../progression.js";
+import { badge } from "../store.js";
+import { groups, purchases, previewRanks } from "../progression.js";
 import { canFinish, progress, verdict } from "./standings.js";
 
 function element(tag, text = "", className = "") {
@@ -39,56 +40,114 @@ function invite(code) {
   return row(element("strong", "Room " + code), copy);
 }
 
+const medium = [
+  "command",
+  "box",
+  "smart",
+  "groups",
+  "planning",
+  "regional",
+  "quartermaster",
+  "priority",
+  "network",
+  "balance",
+  "protected",
+  "reserveDoctrine",
+  "army",
+  "recruitment",
+  "speed",
+  "defense",
+  "reinforcement",
+  "academy",
+].reduce((ranks, key) => previewRanks(ranks, key, true), {});
+
 function upgrades(room, host, send) {
+  const panel = element("div", "", "race-upgrades");
+  const presets = row();
+  const grid = element("div", "", "race-ranks");
+  const info = element("div", "", "race-info");
+  const count = Object.values(room.ranks).filter(Boolean).length;
   function settings(mode, ranks = {}) {
-    // Every edit replaces the entire selection. Wait for resolved prerequisites.
-    list.inert = modes.inert = true;
+    panel.style.pointerEvents = "none";
     send({ type: "settings", mode, ranks });
   }
-  const modes = row();
-  for (const name of ["Random", "Custom", "All"]) {
-    const mode = name.toLowerCase();
-    const active = mode === room.mode;
-    const choice = button(name, () => settings(mode));
+  const matches = (ranks) =>
+    Object.keys(purchases).every(
+      (key) => (room.ranks[key] || 0) === (ranks[key] || 0),
+    );
+  for (const [label, mode, ranks] of [
+    ["No upgrades", "custom", {}],
+    ["Medium", "custom", medium],
+    ["All in", "all"],
+    ["Random", "random"],
+  ]) {
+    const active = ranks
+      ? matches(ranks)
+      : mode === "all"
+        ? Object.entries(purchases).every(
+            ([key, item]) => room.ranks[key] === item.prices.length,
+          )
+        : room.mode === "random";
+    const choice = button(label, () => settings(mode, ranks));
+    choice.name = label;
     choice.setAttribute("aria-pressed", active);
-    choice.disabled = !host || active;
-    modes.append(choice);
+    choice.disabled = !host || (active && mode !== "random");
+    presets.append(choice);
   }
-  if (host && room.mode === "random")
-    modes.append(button("Reroll", () => settings("random")));
-  const list = element("div", "", "race-ranks");
-  for (const [key, item] of Object.entries(purchases)) {
-    const rank = room.ranks[key] || 0;
-    const name = element("span", item.name);
-    name.title =
-      key === "tactics"
-        ? "Queue orders while the battle continues."
-        : item.detail;
-    if (key === "tactics") name.textContent = "Queue orders";
-    if (item.requires)
-      name.append(
-        element(
-          "small",
-          (rank ? "Includes " : "Requires ") + purchases[item.requires].name,
-        ),
-      );
-    const max = item.prices.length;
-    const field = element("select");
-    field.name = key;
-    field.setAttribute("aria-label", item.name);
-    for (let i = 0; i <= max; i++) field.add(new Option(i + " / " + max, i));
-    field.value = rank;
-    field.disabled = !host;
-    field.onchange = () => {
-      const value = Number(field.value);
-      const ranks = value
-        ? { ...room.ranks, [key]: value }
-        : previewRanks(room.ranks, key, false);
-      settings("custom", ranks);
-    };
-    list.append(row(name, field));
+  const title = row(
+    element("strong", "Starting upgrades"),
+    element(
+      "span",
+      count + " / " + Object.keys(purchases).length + " selected",
+    ),
+  );
+  info.textContent = host
+    ? "Hover for details. Click to switch an upgrade on or off. Random rolls a new mix."
+    : "The host chooses upgrades for both players. Hover or tap an icon for details.";
+  for (const [group, keys] of Object.entries(groups)) {
+    const line = element("div", "", "race-icons");
+    line.setAttribute("role", "group");
+    line.setAttribute("aria-label", group);
+    for (const key of keys) {
+      const item = purchases[key];
+      const rank = room.ranks[key] || 0;
+      const name = key === "tactics" ? "Queue orders" : item.name;
+      const detail =
+        key === "tactics"
+          ? "Queue orders while the battle continues."
+          : key === "spoils"
+            ? "+5% coins per rank. Race coins expire with the run."
+            : item.detail;
+      const requires = item.requires
+        ? " Requires " + purchases[item.requires].name + "."
+        : "";
+      const tile = button("", () => {
+        describe();
+        if (host) settings("custom", previewRanks(room.ranks, key, !rank));
+      });
+      tile.name = key;
+      tile.innerHTML = badge(key);
+      tile.setAttribute("aria-label", name);
+      tile.setAttribute("aria-description", detail + requires);
+      tile.setAttribute("aria-pressed", !!rank);
+      tile.setAttribute("aria-disabled", !host);
+      if (rank && item.prices.length > 1) tile.append(element("span", rank));
+      function describe() {
+        const status = rank
+          ? "Rank " + rank + " / " + item.prices.length
+          : "Off";
+        info.replaceChildren(
+          element("b", name + " · " + status),
+          element("div", detail + requires),
+        );
+      }
+      tile.onmouseenter = tile.onfocus = describe;
+      line.append(tile);
+    }
+    grid.append(element("span", group), line);
   }
-  return [modes, list];
+  panel.append(title, presets, grid, info);
+  return panel;
 }
 
 export function lobby({ connect, send, leave }) {
@@ -240,7 +299,7 @@ export function lobby({ connect, send, leave }) {
     const content = [invite(room.code), players];
     let title = "Race room";
     if (lobby) {
-      content.push(...upgrades(room, host, send));
+      content.push(upgrades(room, host, send));
       controls.append(
         button(
           me.ready ? "Unready" : "Ready",
@@ -272,13 +331,13 @@ export function lobby({ connect, send, leave }) {
       content.push(element("div", other.name + " is still racing."));
     }
     const scroll = dialog.querySelector(".race-ranks")?.scrollTop || 0;
-    const focus = dialog.querySelector("select:focus")?.name;
+    const focus = dialog.querySelector(".race-upgrades button:focus")?.name;
     show(title, ...content, controls);
     if (lobby) {
       dialog.querySelector(".race-ranks").scrollTop = scroll;
       if (focus)
         dialog
-          .querySelector(`select[name="${focus}"]`)
+          .querySelector(`button[name="${focus}"]`)
           ?.focus({ preventScroll: true });
     }
   }
