@@ -261,6 +261,19 @@ Open **Upgrades** on the title screen or **Shop** during a battle. Prices below 
 
 ### Military
 
+From map 10 onward, overlapping training gives a smaller bonus as you rank up its matching campaign perk. At half perk rank you keep 62.5% of the training bonus. At maximum rank you keep 25%. The perk itself stays at full strength. The shop shows the share retained. Opening troops and defense percentage points round up after applying the share.
+
+| Training | Matching perk |
+| --- | --- |
+| Starting army | Vanguard |
+| Marching speed | Forced march |
+| Rapid reinforcement | Reinforcement |
+| Recruitment | Recruiters |
+| Industrialization | Foundries |
+| Fortifications | Hold the line, only along hostile borders |
+
+For example, five Starting army ranks add 10 troops through map 9. On map 10 with maximum Vanguard they add 3. Starting a new campaign restores the full opening bonus. Commands, logistics, XP, cooldowns, Fortune and coins are unaffected.
+
 | Upgrade | Cost | Requires | Effect |
 | --- | --- | --- | --- |
 | Recruitment | 20 / 40 / 60 / 80 / 100 | — | +3% of base troop production per rank. |

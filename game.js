@@ -236,13 +236,36 @@ export function rollRewards(f, random = Math.random, fortune = 0) {
     };
   });
 }
+export const trainingPerks = {
+  army: "reserve",
+  speed: "march",
+  reinforcement: "reinforcement",
+  recruitment: "muster",
+  industry: "industry",
+  defense: "frontline",
+};
+
+export function trainingShare(g, key) {
+  const perk = trainingPerks[key];
+  if (g.stage < 10 || !perk) return 1;
+  return 1 - (0.75 * g.factions[1].build[perk]) / limits[perk];
+}
+
+export function startingArmyBonus(g, rank) {
+  return Math.ceil(startingTroopsPerRank * rank * trainingShare(g, "army"));
+}
+
 export function march(g, id, destination) {
   const { build, streak } = g.factions[id];
   const reinforcing = destination && friendly(g, id, destination.owner);
   const bonus =
     (id === 1
-      ? g.progress.ranks.speed * 2 +
-        (reinforcing ? 7 * g.progress.ranks.reinforcement : 0)
+      ? g.progress.ranks.speed * 2 * trainingShare(g, "speed") +
+        (reinforcing
+          ? 7 *
+            g.progress.ranks.reinforcement *
+            trainingShare(g, "reinforcement")
+          : 0)
       : 0) +
     20 * build.march +
     5 * build.momentum * Math.min(streak, 4) +
@@ -273,8 +296,10 @@ export function rate(g, c) {
     : 0;
   const training =
     c.owner === 1
-      ? 3 * g.progress.ranks.recruitment +
-        (c.star ? 3 * g.progress.ranks.industry : 0)
+      ? 3 * g.progress.ranks.recruitment * trainingShare(g, "recruitment") +
+        (c.star
+          ? 3 * g.progress.ranks.industry * trainingShare(g, "industry")
+          : 0)
       : 0;
   const bonus =
     Math.min(40, 2 * build.empire * count) +
@@ -479,7 +504,7 @@ export function create(previous, options = {}) {
   }
   if (outer) seedHeroes(g);
   if (!g.background && !expanding)
-    g.home.n += startingTroopsPerRank * g.progress.ranks.army;
+    g.home.n += startingArmyBonus(g, g.progress.ranks.army);
   if (!g.background && phase < regions)
     g.outer = create(g, { background: true });
   return g;
@@ -670,7 +695,11 @@ export function defenseBonus(g, c) {
   if (capital(c) && g.rule === "armor")
     bonus += Math.max(0, 100 - 25 * hostile);
   if (boss(g, c)) bonus += 50;
-  return bonus + (c.owner === 1 ? g.progress.ranks.defense : 0);
+  if (c.owner === 1) {
+    const share = hostile ? trainingShare(g, "defense") : 1;
+    bonus += Math.ceil(g.progress.ranks.defense * share);
+  }
+  return bonus;
 }
 export function defenseStrength(g, c, n = c.n) {
   const reserves = boss(g, c) && !c.summoned ? 20 : 0;

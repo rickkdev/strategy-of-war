@@ -33,7 +33,7 @@ import {
   region,
   resumeOrders,
 } from "./commands.js";
-import { profile, groups, previewRanks, startingTroopsPerRank } from "./progression.js";
+import { profile, groups, previewRanks } from "./progression.js";
 import { openStore } from "./store.js";
 import { mountLogistics } from "./logistics.js";
 import { campaignIncome, clearMap, drawCoin, results } from "./coins.js";
@@ -72,6 +72,7 @@ let bursts = [],
 import {
   create,
   createMap10Campaign,
+  startingArmyBonus,
   dispatch,
   outerScale,
   step,
@@ -1322,7 +1323,7 @@ $("#jump-ten").onclick = () => {
   debug.open = false;
   enterLab();
   const practice = createMap10Campaign(game.officer);
-  practice.home.n += startingTroopsPerRank * progress.ranks.army;
+  practice.home.n += startingArmyBonus(practice, progress.ranks.army);
   practice.progress = progress;
   loadMap(practice);
   baseline = structuredClone(game);
@@ -1840,7 +1841,9 @@ function openShop(sandbox = false) {
         game.home.owner === 1 &&
         (sandbox || !game.phase)
       ) {
-        const delta = startingTroopsPerRank * (progress.ranks.army - startRank);
+        const delta =
+          startingArmyBonus(game, progress.ranks.army) -
+          startingArmyBonus(game, startRank);
         game.home.n = Math.max(0, game.home.n + delta);
       }
       startRank = progress.ranks.army;

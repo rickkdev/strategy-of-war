@@ -1,3 +1,4 @@
+import { perks, trainingPerks, trainingShare } from "./game.js";
 import { purchases, purchase, refundTraining } from "./progression.js";
 
 const glyph = {
@@ -124,6 +125,10 @@ export function openStore({ game, progress, debug, onChange, groups }) {
       .map((key) => {
         const { name, prices, detail, requires } = purchases[key];
         const rank = (debug ? game.progress : progress).ranks[key];
+        const perk = trainingPerks[key];
+        const overlap = perk
+          ? `<em>From map 10, ${perks[perk][0]} reduces this bonus${key === "defense" ? " on hostile borders" : ""}. ${Math.round(100 * trainingShare(game, key))}% retained now.</em>`
+          : "";
         const price = prices[rank];
         const locked = requires && !progress.ranks[requires];
         const canBuy = shopping && !locked && price && price <= progress.coins;
@@ -139,7 +144,7 @@ export function openStore({ game, progress, debug, onChange, groups }) {
         <div class="store-badge">${badge(key)}</div>
         <div class="store-name">${name}${prices.length > 1 ? ` <small>${rank}/${prices.length}</small>` : ""}</div>
         ${control}
-        <div class="store-detail">${detail}${!debug && locked ? `<em>Requires ${purchases[requires].name}</em>` : ""}</div>
+        <div class="store-detail">${detail}${overlap}${!debug && locked ? `<em>Requires ${purchases[requires].name}</em>` : ""}</div>
       </article>`;
       })
       .join("");
