@@ -570,7 +570,7 @@ dialog:has(#choices) {
   animation: land 0.28s ease-out;
 }
 #choices:has(.bonus, .legendary) {
-  padding-top: clamp(30px, 4vw, 44px);
+  padding-top: clamp(36px, 5vw, 58px);
 }
 #choices .bonus:not(.locked),
 #choices button.legendary {
@@ -589,8 +589,7 @@ dialog:has(#choices) {
   content: "";
   position: absolute;
   pointer-events: none;
-  inset: auto -2px 100%;
-  height: clamp(20px, 3vw, 36px);
+  inset: -24% -5% -6%;
   background: url(assets/reel-fire.png) 0 0 / 200% 2400%;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 4px var(--fire));
@@ -598,7 +597,7 @@ dialog:has(#choices) {
 }
 #choices button.legendary::before {
   background-position-x: 100%;
-  height: clamp(36px, 5vw, 64px);
+  filter: drop-shadow(0 0 6px var(--fire));
 }
 #choices button:nth-child(2)::before {
   animation-delay: -0.4s;
@@ -613,11 +612,13 @@ dialog:has(#choices) {
 }
 @media (max-width: 620px) {
   #choices:has(.bonus, .legendary) {
-    row-gap: 38px;
+    padding-top: 30px;
+    row-gap: 36px;
   }
   #choices button:not(.landed) {
     display: block;
-    padding: 6px;
+    padding: 7px 10px;
+    text-align: center;
   }
   .reel {
     --tile: 34px;

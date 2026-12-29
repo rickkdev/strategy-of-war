@@ -9,6 +9,7 @@ import { sprite } from "./art.js";
 import { perks, epicTable, rarityNames as labels } from "./game.js";
 import { preferences, savePreferences } from "./preferences.js";
 let audio;
+const fireSounds = new Map();
 const mute = document.querySelector("#sound");
 
 function unlockAudio() {
@@ -17,6 +18,13 @@ function unlockAudio() {
     audio = new AudioContext();
     readyMusic(audio);
     readyBackground(audio);
+    for (const name of ["embers", "flare"]) {
+      fetch("./assets/" + name + ".mp3")
+        .then((response) => response.arrayBuffer())
+        .then((bytes) => audio.decodeAudioData(bytes))
+        .then((buffer) => fireSounds.set(name, buffer))
+        .catch(() => {});
+    }
   }
   if (audio.state === "suspended") audio.resume();
 }
@@ -62,13 +70,29 @@ function ping(
 const spinDelay = 480;
 const spinDuration = (index) => 2700 + 350 * index;
 
-function chestRoll(bonus = false) {
+function playFire(bus, name, level, delay = 0) {
+  const buffer = fireSounds.get(name);
+  if (!buffer) return;
+  const source = audio.createBufferSource();
+  const gain = audio.createGain();
+  source.buffer = buffer;
+  gain.gain.value = (level * preferences.effects) / 100;
+  source.connect(gain).connect(bus);
+  source.start(audio.currentTime + delay);
+}
+
+function chestRoll(bonus = false, legendary = false) {
   if (!audio || preferences.muted || !preferences.effects) return;
   const bus = audio.createGain();
   bus.connect(audio.destination);
-  const tone = (...args) => ping(...args, bus);
-  if (bonus) bus.gain.value = 3.5;
-  else {
+  const reels = audio.createGain();
+  reels.connect(bus);
+  const tone = (...args) => ping(...args, reels);
+  if (bonus) {
+    reels.gain.value = 3.5;
+    playFire(bus, "embers", 0.27);
+    if (legendary) playFire(bus, "flare", 0.36, bonusDuration / 1000);
+  } else {
     tone(175, 46, 0.38, 0.15, 0, "triangle");
     tone(1450, 380, 0.075, 0.045, 0.29, "square");
     tone(240, 1660, 0.32, 0.052, 0.32, "triangle");
@@ -319,7 +343,7 @@ export function treasure(offers, pick, legendary = false) {
     status.textContent = "Epic table · 25% chance of Legendary";
     stopRoll?.();
     stopTrack = chestMusic((bonusDuration + 1200) / 1000, true);
-    stopRoll = chestRoll(true);
+    stopRoll = chestRoll(true, offers.some((offer) => offer.rank === 4));
     offers.forEach((offer, i) => {
       if (offer.rank < 3) return;
       const button = choices.children[i];
