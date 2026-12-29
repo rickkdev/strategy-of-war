@@ -589,7 +589,7 @@ dialog:has(#choices) {
   content: "";
   position: absolute;
   pointer-events: none;
-  inset: -24% -5% -6%;
+  inset: -32% -5% -6%;
   background: url(assets/reel-fire.png) 0 0 / 200% 2400%;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 4px var(--fire));
@@ -597,7 +597,7 @@ dialog:has(#choices) {
 }
 #choices button.legendary::before {
   background-position-x: 100%;
-  filter: drop-shadow(0 0 6px var(--fire));
+  filter: drop-shadow(0 0 8px var(--fire));
 }
 #choices button:nth-child(2)::before {
   animation-delay: -0.4s;

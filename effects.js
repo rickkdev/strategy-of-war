@@ -91,7 +91,7 @@ function chestRoll(bonus = false, legendary = false) {
   if (bonus) {
     reels.gain.value = 3.5;
     playFire(bus, "embers", 0.27);
-    if (legendary) playFire(bus, "flare", 0.36, bonusDuration / 1000);
+    if (legendary) playFire(bus, "flare", 0.49, bonusDuration / 1000);
   } else {
     tone(175, 46, 0.38, 0.15, 0, "triangle");
     tone(1450, 380, 0.075, 0.045, 0.29, "square");
@@ -343,7 +343,8 @@ export function treasure(offers, pick, legendary = false) {
     status.textContent = "Epic table · 25% chance of Legendary";
     stopRoll?.();
     stopTrack = chestMusic((bonusDuration + 1200) / 1000, true);
-    stopRoll = chestRoll(true, offers.some((offer) => offer.rank === 4));
+    const hitLegendary = offers.some((offer) => offer.rank === 4);
+    stopRoll = chestRoll(true, hitLegendary);
     offers.forEach((offer, i) => {
       if (offer.rank < 3) return;
       const button = choices.children[i];
@@ -351,7 +352,7 @@ export function treasure(offers, pick, legendary = false) {
       spin(button, offer, i, true);
       later(bonusDuration, () => lock(button, offer.rank, i));
     });
-    later(bonusDuration + 1200, finish);
+    later(bonusDuration + (hitLegendary ? 2600 : 1200), finish);
   });
 }
 const sounded = new WeakSet();
