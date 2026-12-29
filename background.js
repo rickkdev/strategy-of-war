@@ -1,0 +1,121 @@
+import { preferences, readSetting, storeSetting } from "./preferences.js";
+
+const tracks = [
+  "Morning Watch",
+  "Willow Ford",
+  "Stone Garden",
+  "Lantern Vale",
+  "Distant Sails",
+  "Quiet Citadel",
+  "Amber Fields",
+  "Rain on Slate",
+  "Birch Trail",
+  "Blue Hour",
+  "Sandstone",
+  "Winter Hearth",
+  "Moss Tower",
+  "Cloud Pass",
+  "Glass Lake",
+  "Old Orchard",
+  "Pine Hollow",
+  "Silver Dust",
+  "Far Beacon",
+  "Afterglow",
+].map((name, index) => ({
+  name,
+  url: "./assets/background/" + String(index + 1).padStart(2, "0") + ".mp3",
+}));
+
+const fade = 0.25;
+let context, stage, playing, selector;
+let chestPlaying = false;
+
+const saved = readSetting("background-track");
+let pin = tracks.find((track) => track.name === saved);
+
+export function setupBackground(field, stopChest) {
+  selector = field;
+  for (const { name } of tracks) selector.add(new Option(name, name));
+  selector.value = pin?.name ?? "";
+  selector.onchange = () => {
+    pin = tracks.find((track) => track.name === selector.value);
+    storeSetting("background-track", pin?.name ?? null);
+    stopChest();
+    syncBackground();
+  };
+}
+
+export function readyBackground(audio) {
+  context = audio;
+  syncBackground();
+}
+
+export function setBackgroundStage(value) {
+  stage = value;
+  selector.options[0].text = stage ? "Auto · " + mapTrack().name : "Auto";
+  syncBackground();
+}
+
+function mapTrack() {
+  return tracks[(stage - 1) % tracks.length];
+}
+
+export function setChestPlaying(value) {
+  chestPlaying = value;
+  syncBackground();
+}
+
+function setLevel(player, level) {
+  const now = context.currentTime;
+  const gain = player.volume.gain;
+  gain.cancelAndHoldAtTime(now);
+  gain.linearRampToValueAtTime(level, now + fade);
+}
+
+export async function syncBackground() {
+  if (!context) return;
+  const track =
+    stage && preferences.background && !preferences.muted && !document.hidden
+      ? pin ?? mapTrack()
+      : null;
+  const level = chestPlaying ? 0 : (0.18 * preferences.background) / 100;
+  if (playing?.track === track) {
+    if (playing.source) setLevel(playing, level);
+    return;
+  }
+  if (playing?.source) {
+    setLevel(playing, 0);
+    playing.source.stop(context.currentTime + fade);
+  }
+  playing = null;
+  if (!track) return;
+
+  const player = { track };
+  playing = player;
+  try {
+    const response = await fetch(track.url);
+    if (!response.ok) throw Error("Missing background track");
+    const bytes = await response.arrayBuffer();
+    if (playing !== player) return;
+    const buffer = await context.decodeAudioData(bytes);
+    if (playing !== player) return;
+    const source = context.createBufferSource();
+    const volume = context.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(volume).connect(context.destination);
+    volume.gain.value = 0;
+    source.onended = () => {
+      source.disconnect();
+      volume.disconnect();
+    };
+    player.source = source;
+    player.volume = volume;
+    source.start();
+    syncBackground();
+  } catch {
+    if (playing === player) playing = null;
+  }
+}
+
+document.addEventListener("visibilitychange", syncBackground);

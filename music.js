@@ -1,4 +1,6 @@
 import { preferences, readSetting, storeSetting } from "./preferences.js";
+import { setChestPlaying } from "./background.js";
+
 const tracks = [
   "Moonlit Keep",
   "Ember Rush",
@@ -76,7 +78,7 @@ export function muteMusic(value) {
 }
 export function chestMusic(duration = 8.5) {
   stopMusic();
-  if (!context || muted) {
+  if (!context || muted || document.hidden) {
     nowPlaying.textContent = muted ? "Sound muted" : "Audio unavailable";
     return;
   }
@@ -87,6 +89,7 @@ export function chestMusic(duration = 8.5) {
     active = null;
     listen.textContent = "Listen";
     nowPlaying.textContent = "Ready";
+    setChestPlaying(false);
     if (!track) return;
     const end = context.currentTime;
     volume.gain.cancelAndHoldAtTime(end);
@@ -94,6 +97,7 @@ export function chestMusic(duration = 8.5) {
     track.stop(end + 0.07);
   }
   active = { stop };
+  setChestPlaying(preferences.music > 0);
   nowPlaying.textContent = "Loading…";
   listen.textContent = "Stop";
   load()
@@ -128,6 +132,10 @@ export function chestMusic(duration = 8.5) {
     });
   return stop;
 }
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopMusic();
+});
+
 export function setupMusic(onChange) {
   function select() {
     shuffle.checked = false;

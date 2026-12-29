@@ -1,6 +1,7 @@
 export const defaults = {
   muted: false,
   music: 100,
+  background: 20,
   effects: 100,
   motion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   speed: 1,

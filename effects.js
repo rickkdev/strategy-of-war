@@ -1,4 +1,5 @@
 import { readyMusic, muteMusic, chestMusic, stopMusic } from "./music.js";
+import { readyBackground, syncBackground } from "./background.js";
 import { sprite } from "./art.js";
 import { perks, epicTable, rarityNames as labels } from "./game.js";
 import { preferences, savePreferences } from "./preferences.js";
@@ -10,6 +11,7 @@ function unlockAudio() {
   if (!audio) {
     audio = new AudioContext();
     readyMusic(audio);
+    readyBackground(audio);
   }
   if (audio.state === "suspended") audio.resume();
 }
@@ -25,6 +27,7 @@ export function applyPreferences() {
   const { muted } = preferences;
   document.body.classList.toggle("reduced-motion", preferences.motion);
   muteMusic(muted);
+  syncBackground();
   mute.setAttribute("aria-pressed", String(muted));
   mute.title = muted ? "Enable sound" : "Mute sound";
 }

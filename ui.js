@@ -57,6 +57,7 @@ import {
   lastStand,
 } from "./handicaps.js";
 import { sprite } from "./art.js";
+import { setBackgroundStage, setupBackground } from "./background.js";
 import { chooseTrack, setupMusic, chestMusic, stopMusic } from "./music.js";
 import {
   applyPreferences,
@@ -1393,6 +1394,7 @@ debug.ontoggle = () => {
   if (!debug.open && !currentRoll) stopMusic();
 };
 setupMusic(() => (currentRoll ? replay() : chestMusic()));
+setupBackground($("#background-track"), stopMusic);
 function checkProgress() {
   const action = progressAction(game);
   if (action === "reward") {
@@ -1620,6 +1622,7 @@ function loadMap(next) {
       : terrain(next.lands, next.stage, next.outline);
   normalizeCampaign(next);
   game = next;
+  setBackgroundStage(game.stage);
   clearing =
     game.stage % 3 === 0 && game.truceStage !== game.stage
       ? findSite(game)
@@ -2004,6 +2007,7 @@ const links = `<div class="menu-links">
 
 async function titleScreen() {
   running = false;
+  setBackgroundStage(null);
   menuPage("Strategy of War", '<p role="status">Loading campaign…</p>');
   dialog.classList.add("title-screen");
   try {
@@ -2089,6 +2093,7 @@ function launchTest(mode) {
 }
 
 function showTitle() {
+  setBackgroundStage(null);
   const run = saved?.game;
   menuPage(
     "Strategy of War",
@@ -2221,6 +2226,7 @@ function settings(back) {
       <h3>Audio</h3>
       <label>Mute all sounds<input id="pref-muted" type="checkbox"></label>
       <label>Chest music<input id="pref-music" type="range"><output></output></label>
+      <label>Background music<input id="pref-background" type="range"><output></output></label>
       <label>Sound effects<input id="pref-effects" type="range"><output></output></label>
       <h3>Gameplay</h3>
       <label>Default map speed<select id="pref-speed"><option value="1">1×</option><option value="2">2×</option></select></label>
