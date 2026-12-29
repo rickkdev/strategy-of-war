@@ -1,0 +1,3 @@
+ts	phase	decision	why	evidence	result
+2026-12-28T14:06:52Z	control	Separate skipped rewards from fresh accounts	Level-up requires a pick	ui.js:1414	25 seeds per input style
+2026-12-28T14:06:52Z	verification	Compare extended prefixes	Detect inconsistent replays	docs/playtest/report.html	10 matched prefixes, 395 runs inspected

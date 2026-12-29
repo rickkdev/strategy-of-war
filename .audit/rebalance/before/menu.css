@@ -1,0 +1,226 @@
+.reduced-motion *,
+.reduced-motion *::after,
+.reduced-motion *::before {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}
+dialog.menu-page footer,
+dialog.title-screen #chapter {
+  display: none;
+}
+dialog.title-screen[open]:not(:has(#choices)) {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0 0 24px;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  background: radial-gradient(ellipse at 50% 42%, #2f233c, #100f20 67%);
+  animation: none;
+}
+.from-title::backdrop,
+.title-screen::backdrop {
+  background: #100f20;
+}
+.title-screen #vista {
+  height: clamp(126px, calc(60dvh - 175px), 46dvh);
+  object-position: center;
+  border: 0;
+  mask-image: linear-gradient(black 80%, transparent);
+}
+dialog.title-screen:not(:has(#choices)) h2 {
+  position: relative;
+  margin-top: -0.5em;
+  font-size: clamp(30px, min(7vw, 8dvh), 86px);
+  text-transform: uppercase;
+  text-shadow:
+    0 3px #8f4724,
+    0 6px #100f20,
+    0 0 24px #100f20;
+}
+dialog.title-screen:not(:has(#choices)) h2:after {
+  max-width: 580px;
+  margin: 0.26em auto 0.16em;
+}
+.menu-actions {
+  width: min(100%, 394px);
+  margin: auto;
+  display: grid;
+  gap: 12px;
+}
+.menu-page button {
+  min-height: 45px;
+  height: auto;
+  padding: 9px;
+  font: 20px Pixel;
+}
+.menu-page button.primary:enabled {
+  background: linear-gradient(#fee392, #efb34c 52%, #de9137 53%, #dc923d);
+  border: 2px solid #ffd47c;
+  box-shadow:
+    inset 0 0 0 2px #985025,
+    0 3px #76391f,
+    0 6px #0b0812;
+  color: #381d1f;
+  text-shadow: 0 1px #ffda7c;
+  font: 23px Barlow;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.menu-links,
+.locked {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.menu-links button {
+  font-size: 17px;
+}
+.menu-links svg {
+  color: var(--gold);
+}
+#continue {
+  flex-direction: column;
+  gap: 3px;
+}
+#continue:disabled {
+  grid-row: 2;
+}
+.menu-actions small {
+  font: 12px Inter;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.menu-actions button:disabled {
+  color: #b6adc2;
+  border: 1px solid #65566b;
+  background: #191727;
+  box-shadow: none;
+}
+.locked button {
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  font-size: 16px;
+  padding-inline: 3px;
+}
+.locked svg {
+  width: 15px;
+  height: 15px;
+}
+.locked small {
+  width: 100%;
+  color: #bda782;
+}
+.record {
+  font: 14px Pixel;
+  color: #c9bfd1;
+  text-align: center;
+  margin-top: 5px;
+}
+#back,
+#replace,
+#defaults {
+  width: 100%;
+  margin-top: 12px;
+}
+#preferences h3 {
+  color: var(--gold);
+  font: 19px Pixel;
+  margin: 8px 0 0;
+}
+#preferences label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 39px;
+  gap: 10px;
+  padding-block: 4px;
+  border-bottom: 1px solid #ffffff1a;
+}
+#preferences input {
+  appearance: auto;
+  height: 20px;
+  width: 20px;
+  margin: 0;
+  accent-color: var(--gold);
+  flex-shrink: 0;
+}
+#preferences input[type="range"] {
+  width: 32%;
+  margin-left: auto;
+}
+#preferences output {
+  width: 44px;
+  text-align: right;
+  font: 16px Pixel;
+}
+#preferences select {
+  color: var(--gold);
+  background: #222035;
+  padding: 4px 12px;
+  font: 17px Pixel;
+  border: 1px solid #846d54;
+}
+#defaults {
+  color: #cac2cd;
+  font-size: 16px;
+  min-height: 35px;
+}
+@media (max-width: 430px), (max-height: 670px) {
+  .menu-actions {
+    gap: 8px;
+  }
+  .menu-actions button {
+    min-height: 40px;
+    padding: 7px 3px;
+  }
+  .menu-links button,
+  .locked button {
+    font-size: 15px;
+  }
+  dialog.menu-page:not(:has(#choices)) #details {
+    margin-inline: 8px;
+  }
+}
+@media (max-height: 740px) {
+  dialog:has(#preferences) #vista,
+  dialog:has(#preferences) #chapter {
+    display: none;
+  }
+}
+
+#title-debug,
+#playtests h3 {
+  color: var(--gold);
+}
+dialog:has(#playtests) #vista {
+  display: none;
+}
+#playtests > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+#playtests > div:has(:nth-child(4)) {
+  grid-template-rows: repeat(2, 1fr);
+}
+#playtests button {
+  width: 100%;
+  min-width: 0;
+  font-size: clamp(14px, 3.8vw, 18px);
+  padding: 6px;
+}
+#playtests h3 {
+  font: 18px Pixel;
+  margin: 14px 0 6px;
+}
+#playtests small {
+  display: block;
+  font: 13px/1.45 Inter;
+  margin-bottom: 12px;
+  color: #d5cfe3;
+}

@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');
+(async()=>{let b=await chromium.launch(),p=await b.newPage({viewport:{width:1360,height:850}});await p.goto('http://127.0.0.1:18743');for(let s of process.argv.slice(2)){await p.waitForTimeout(650);console.log(await p.locator('body').innerText());await p.getByText(s,{exact:true}).first().click({timeout:2000})}await p.waitForTimeout(800);console.log(await p.locator('body').innerText());await p.screenshot({path:'screen.jpg'});await b.close()})().catch(e=>{console.error(e);process.exit(1)})

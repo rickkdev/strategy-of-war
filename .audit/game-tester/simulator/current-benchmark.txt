@@ -1,0 +1,25 @@
+Game 613835364b69e1de runner fee18855201c6114 v22.18.0
+1 × 1 maps | 59 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 289 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 532 ms | 1 workers | 24 clears |  { defeat: 1 }
+100 × 5 maps | 1097 ms | 4 workers | 498 clears |  { cap: 99, defeat: 1 }
+Game 613835364b69e1de runner fee18855201c6114 v22.18.0
+1 × 1 maps | 57 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 291 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 537 ms | 1 workers | 24 clears |  { defeat: 1 }
+100 × 5 maps | 1067 ms | 4 workers | 498 clears |  { cap: 99, defeat: 1 }
+Game 613835364b69e1de runner fee18855201c6114 v22.18.0
+1 × 1 maps | 58 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 294 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 529 ms | 1 workers | 24 clears |  { defeat: 1 }
+100 × 5 maps | 1140 ms | 4 workers | 498 clears |  { cap: 99, defeat: 1 }
+Game 613835364b69e1de runner fee18855201c6114 v22.18.0
+1 × 1 maps | 61 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 297 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 544 ms | 1 workers | 24 clears |  { defeat: 1 }
+100 × 5 maps | 1101 ms | 4 workers | 498 clears |  { cap: 99, defeat: 1 }
+Game 613835364b69e1de runner fee18855201c6114 v22.18.0
+1 × 1 maps | 61 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 292 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 569 ms | 1 workers | 24 clears |  { defeat: 1 }
+100 × 5 maps | 1244 ms | 4 workers | 498 clears |  { cap: 99, defeat: 1 }

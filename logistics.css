@@ -1,0 +1,86 @@
+#zoom #logistics-button {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: -2px;
+  width: 86px;
+  height: 34px;
+  font: 16px Barlow;
+  color: var(--gold);
+  border: 1px solid #deb266;
+  background: #19192b;
+}
+#zoom #world:not([hidden]) ~ #logistics-button {
+  bottom: calc(100% + 54px);
+}
+#zoom #logistics-button:hover {
+  background: #403553;
+}
+dialog#logistics-panel {
+  width: min(420px, 94vw);
+  padding: 22px;
+  overflow: auto;
+  color: #fff3da;
+  font: 17px Barlow;
+}
+#logistics-panel strong {
+  font: 24px Pixel;
+  color: var(--gold);
+}
+#logistics-panel p {
+  color: #dacba9;
+  font: 16px Barlow;
+  margin: 10px 0;
+}
+#logistics-panel label {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  text-align: left;
+  min-height: 36px;
+  margin: 0;
+  gap: 5px;
+  font: 16px Barlow;
+}
+#logistics-panel select {
+  min-width: 0;
+  padding: 5px;
+  color: #fff5d5;
+  background: #22203a;
+  border: 1px solid #80664d;
+  font: inherit;
+}
+#logistics-panel input {
+  width: 100%;
+  appearance: auto;
+  accent-color: #efbf5e;
+}
+#logistics-panel input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+#logistics-panel button {
+  margin-top: 16px;
+  color: var(--gold);
+}
+@media (max-width: 850px) {
+  #zoom #logistics-button {
+    position: fixed;
+    top: 154px;
+    left: 10px;
+    width: 70px;
+    height: 29px;
+    font-size: 14px;
+  }
+  main:has(#objective-alert:not([hidden])) #logistics-button {
+    top: 240px;
+  }
+}
+@media (max-width: 540px) {
+  #zoom #logistics-button {
+    top: 185px;
+  }
+  main:has(#objective-alert:not([hidden])) #logistics-button {
+    top: 270px;
+  }
+}

@@ -1,0 +1,10 @@
+ts	phase	decision	why	evidence	result
+2026-12-28T13:19:38Z	baseline	Keep version 1 structured clones	Country references must survive reload	saves.js	62 baseline tests passed
+2026-12-28T13:30:18.902911+00:00	debug	Separate the profile and campaign slot	Protect the live campaign during tests	.audit/play.cjs	All 30 grant and remove controls passed in Chromium
+2026-12-28T13:30:18.903273+00:00	discovery	Snapshot known recipes at campaign start	Keep new recipes for future runs	discovery.test.js	Loss, reload, eligibility and rotation passed
+2026-12-28T13:30:18.903281+00:00	heroes	Attach the lead hero to the dispatched march	Keep queued orders reversible	heroes.test.js	Transfer and rival choices passed
+2026-12-28T13:30:18.903287+00:00	truce	Use a separate event clock	Preserve the battlefield and pending orders	truce.test.js	Maps 3, 6 and 15 and event outcomes passed
+2026-12-28T13:30:18.903293+00:00	UI	Blur Toll Gate garrisons	Keep secret bids hidden	.audit/play/toll.png	Verified on desktop Chromium
+2026-12-28T13:30:18.903297+00:00	verification	Check the game in a disposable browser profile	Exercise IndexedDB save and resume	.audit/browser.log	Saved Devourer damage and real campaign baseline survived reload
+2026-12-28T13:30:18.903305+00:00	handoff	Run the combined suite	Detect interactions across features	.audit/tests.tap	111 passed, 0 failed
+2026-12-28T13:42:28Z	encounter	Send armies to a temporary central site	Keep frozen armies and country ownership intact	.audit/boss.log	Desktop and mobile-width Chromium passed, 114 automated tests passed

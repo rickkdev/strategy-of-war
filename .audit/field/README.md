@@ -1,0 +1,9 @@
+# Strategy of War field study
+
+The frozen report is index.html. From this directory serve it with `python3 -m http.server 18744 --bind 127.0.0.1`. Run `python3 audit.py` to check outcomes and `python3 measure.py` with the included once marker to rebuild the report from the frozen raw logs. The editorial findings in template.html describe this dataset only.
+
+Each raw subdirectory contains a JSON Lines log of elapsed milliseconds, record type and payload. The last stop record marks interrupted runs when the study ended. Calibration and calibration2 hold excluded early testing. Video files in clips are playable portions of the calibration recordings, remuxed after ending the browsers. Lab screenshots have matching text files. Setup trials with invalid selections are excluded.
+
+For new trials copy this directory without raw or node_modules to another nested directory two levels below the same game root. Run npm ci and npx playwright install chromium. Serve the game root using python3 -m http.server 18743 --bind 127.0.0.1. From the copied directory create raw and run node play.cjs example 2 video for one fresh skilled trial. The skill argument is 0, 1 or 2. Omit video to reduce load. The full original queue is node batch.mjs 4 and the separate extended queue is node long.cjs. Both are multi-hour jobs. Run only the desired subset by filtering jobs in the copy before starting workers. Random terrain, rewards and timing are intentionally unseeded.
+
+The earliest five main attempts used play-v3.cjs. Later config records identify version 4 or 5. The final player also supports the proposed individual controls trials. The initial scripted controls probe is controls.cjs. Lab, extras and control probes are independent of the campaigns. The final report is a shortened balance study. No game code or personal browser profiles are needed beyond the existing local game files.

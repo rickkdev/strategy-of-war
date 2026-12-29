@@ -1,0 +1,1 @@
+.agents/skills/game-tester/SKILL.md

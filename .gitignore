@@ -1,0 +1,23 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+simulator-trace.json
+simulator-[0-9]*.json
+
+# Local browser recordings, debug runs and generated test data
+.audit/**/raw/
+.audit/field/calibration*/
+.audit/field/clips/
+.audit/field/lab*/
+.audit/field/*.jpg
+.audit/field/draft.html
+.audit/play/
+.audit/game-tester/[0-9]*/
+.audit/tests.tap
+.audit/rebalance/tests
+.audit/midgame/*.json
+.audit/tuning/*.json

@@ -1,0 +1,5 @@
+ts	phase	decision	why	evidence	result
+2026-12-29T00:10:48Z	frame	Reuse step, create and campaignOffers	Avoid duplicate gameplay	game.js, discovery.js, ui.js	115 pre-change tests passed
+2026-12-29T00:22:37Z	implementation	Share time slicing and reward application	Browser advances once after capture reveal	simulator/parity.cjs	Chromium and Node agree through frame 194
+2026-12-29T00:22:37Z	baseline	Capture both versions	Concurrent gameplay changes made a single baseline ambiguous	simulator/baselines/README.md	108 matched rows per version plus one endurance pair
+2026-12-29T00:22:37Z	verification	Replay across worker counts and interrupt a separate batch	Check determinism and recovery	simulator/run.test.js	108 identical rows excluding runtime, 4 retained and 8 retried after SIGINT

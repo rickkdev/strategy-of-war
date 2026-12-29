@@ -1,0 +1,67 @@
+#command-panel {
+  position: absolute;
+  top: 16px;
+  right: 122px;
+  z-index: 3;
+  color: var(--gold);
+}
+#command-panel summary {
+  cursor: pointer;
+  background: var(--metal);
+  border: 1px solid #aa8a52;
+  font: 16px Barlow;
+  padding: 7px 10px;
+}
+#command-panel > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  width: min(278px, 86vw);
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 10px;
+  border: 2px ridge #b79862;
+  background: #17172a;
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+#command-panel button {
+  font: 15px Barlow;
+  padding: 3px;
+  height: auto;
+  min-height: 32px;
+}
+#command-panel button[aria-pressed="true"] {
+  border-color: #77f7da;
+  background: #174548;
+  color: #a2ffe5;
+}
+#command-panel button:disabled {
+  opacity: 0.48;
+}
+@media (max-width: 850px) {
+  #command-panel {
+    right: 104px;
+    top: 97px;
+  }
+  main:has(#objective-alert:not([hidden])) #command-panel {
+    top: 184px;
+  }
+}
+@media (max-width: 540px) {
+  #command-panel {
+    top: 129px;
+    right: 86px;
+  }
+  main:has(#objective-alert:not([hidden])) #command-panel {
+    top: 214px;
+  }
+  #command-panel > div {
+    right: -72px;
+  }
+  #command-panel summary {
+    font-size: 13px;
+    padding: 5px;
+  }
+}

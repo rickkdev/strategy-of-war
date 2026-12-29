@@ -1,0 +1,442 @@
+{
+  "grants": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "setups": {
+    "chainfalse": {
+      "home": 1,
+      "end": null,
+      "combo": 5,
+      "rally": 30,
+      "heroes": [
+        [
+          "Frostholm",
+          []
+        ],
+        [
+          "Highland",
+          []
+        ],
+        [
+          "Westvale",
+          []
+        ],
+        [
+          "Alder",
+          []
+        ],
+        [
+          "Stormfall",
+          []
+        ],
+        [
+          "Eastwatch",
+          []
+        ]
+      ],
+      "orders": [],
+      "fort": []
+    },
+    "chaintrue": {
+      "home": 1,
+      "end": null,
+      "combo": 5,
+      "blitz": 5.325,
+      "rally": 0,
+      "trigger": "Last Push readied Rally",
+      "heroes": [
+        [
+          "Frostholm",
+          []
+        ],
+        [
+          "Highland",
+          []
+        ],
+        [
+          "Westvale",
+          []
+        ],
+        [
+          "Alder",
+          []
+        ],
+        [
+          "Stormfall",
+          []
+        ],
+        [
+          "Eastwatch",
+          []
+        ]
+      ],
+      "orders": [],
+      "fort": []
+    },
+    "wardfalse": {
+      "home": 2,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Frostholm",
+          []
+        ]
+      ],
+      "orders": [],
+      "fort": []
+    },
+    "wardtrue": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "trigger": "Mage Ward blocked the counter at Westvale",
+      "heroes": [
+        [
+          "Frostholm",
+          []
+        ],
+        [
+          "Westvale",
+          [
+            "soldier",
+            "mage"
+          ]
+        ]
+      ],
+      "orders": [],
+      "fort": []
+    },
+    "rescuefalse": {
+      "home": 2,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Frostholm",
+          []
+        ]
+      ],
+      "orders": [],
+      "fort": []
+    },
+    "rescuetrue": {
+      "home": 2,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "trigger": "Extraction rescued a soldier to Frostholm",
+      "heroes": [
+        [
+          "Frostholm",
+          [
+            "soldier"
+          ]
+        ]
+      ],
+      "orders": [],
+      "fort": []
+    },
+    "raiderfalse": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Frostholm",
+          [
+            "mage"
+          ]
+        ],
+        [
+          "Highland",
+          [
+            "archer"
+          ]
+        ],
+        [
+          "Westvale",
+          []
+        ]
+      ],
+      "orders": [
+        [
+          "Frostholm",
+          104,
+          "soldier"
+        ]
+      ],
+      "fort": []
+    },
+    "raidertrue": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Frostholm",
+          [
+            "mage"
+          ]
+        ],
+        [
+          "Highland",
+          [
+            "archer"
+          ]
+        ],
+        [
+          "Westvale",
+          []
+        ]
+      ],
+      "orders": [
+        [
+          "Frostholm",
+          96,
+          "soldier"
+        ]
+      ],
+      "fort": []
+    },
+    "wardenfalse": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Frostholm",
+          [
+            "mage"
+          ]
+        ],
+        [
+          "Highland",
+          [
+            "archer"
+          ]
+        ],
+        [
+          "Westvale",
+          []
+        ]
+      ],
+      "orders": [],
+      "fort": [
+        "soldier"
+      ]
+    },
+    "wardentrue": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Frostholm",
+          [
+            "mage"
+          ]
+        ],
+        [
+          "Highland",
+          [
+            "archer"
+          ]
+        ],
+        [
+          "Westvale",
+          []
+        ]
+      ],
+      "orders": [],
+      "fort": [
+        "soldier"
+      ]
+    },
+    "tacticianfalse": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Frostholm",
+          [
+            "mage"
+          ]
+        ],
+        [
+          "Highland",
+          [
+            "archer"
+          ]
+        ],
+        [
+          "Westvale",
+          []
+        ]
+      ],
+      "orders": [
+        [
+          "Highland",
+          96,
+          "soldier"
+        ]
+      ],
+      "fort": []
+    },
+    "tacticiantrue": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Frostholm",
+          [
+            "mage"
+          ]
+        ],
+        [
+          "Highland",
+          [
+            "archer"
+          ]
+        ],
+        [
+          "Westvale",
+          []
+        ]
+      ],
+      "orders": [
+        [
+          "Highland",
+          95,
+          "soldier"
+        ]
+      ],
+      "fort": []
+    },
+    "defeatfalse": {
+      "home": 2,
+      "end": false,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [],
+      "orders": [],
+      "fort": []
+    },
+    "defeattrue": {
+      "home": 2,
+      "end": false,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [],
+      "orders": [],
+      "fort": []
+    },
+    "matchfalse": {
+      "attack": 20,
+      "defense": 0,
+      "ward": false
+    },
+    "duelfalse": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Westvale",
+          [
+            "archer",
+            "soldier"
+          ]
+        ]
+      ],
+      "orders": [],
+      "fort": [
+        "mage"
+      ]
+    },
+    "matchtrue": {
+      "attack": 0,
+      "defense": 20,
+      "ward": false
+    },
+    "dueltrue": {
+      "home": 1,
+      "end": null,
+      "combo": 0,
+      "rally": 0,
+      "heroes": [
+        [
+          "Westvale",
+          [
+            "soldier",
+            "archer"
+          ]
+        ]
+      ],
+      "orders": [],
+      "fort": [
+        "mage"
+      ]
+    }
+  },
+  "pick": "COMMON\nMomentum\n+5% speed per conquest until you lose a country\n✦\nCOMMON\nEmpire\n+2% production per country you control\n✦\nEVOLUTION\nExpedition\nThe first 2 attacks each map leave a free 8-troop reserve at their source.\nCAMPAIGN",
+  "loss": "MAP 1 ◆ ARDEN MARCHES\nRun ended\nRecipe discovered · 1 / 1\nExpedition\nCapture a country in the opening 10s\n\nThe first 2 attacks each map leave a free 8-troop reserve at their source.\n\nVanguard + Forced march\nAvailable in future runs\nView results\nSKIP TO RESULTS",
+  "previewfalse": "Attack Ravenhold · 60 sent → 72 attack · 32 defense · 10.6s · archer +20% attack",
+  "previewtrue": "Attack Ravenhold · 60 troops · 38 defense · 10.6s · mage +20% defense",
+  "opening": "Attack Alder · 45 sent → 49 attack · 12 defense · 4.0s",
+  "firstCapture": [
+    4.033099999999997,
+    10
+  ],
+  "roll": "COMMON\nFortress\n+10% defense after holding a country for 30s\n✦\nRARE\nRecruiters\n+2 troops per country every 4 seconds\n✦✦\nRARE\nScorched Earth\nHalt recruitment for 10s in countries you lose\n✦✦",
+  "same": true,
+  "rerolled": "RARE\nMomentum\n+10% speed per conquest until you lose a country\n✦✦\nCOMMON\nEmpire\n+2% production per country you control\n✦\nCOMMON\nHold the line\n+8% defense along enemy borders\n✦",
+  "level": 2,
+  "jump": [
+    10,
+    17,
+    true
+  ],
+  "errors": []
+}

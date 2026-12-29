@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Tester"
+  short_description: "Check Strategy of War difficulty after a tuning change"
+  default_prompt: "Use $game-tester to compare the latest Strategy of War tuning change with its baseline."

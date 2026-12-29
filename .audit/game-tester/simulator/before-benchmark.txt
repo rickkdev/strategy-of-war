@@ -1,0 +1,25 @@
+Game 6212932d5e752ab3 runner fee18855201c6114 v22.18.0
+1 × 1 maps | 60 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 219 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 2183 ms | 1 workers | 300 clears |  { cap: 1 }
+100 × 5 maps | 860 ms | 4 workers | 500 clears |  { cap: 100 }
+Game 6212932d5e752ab3 runner fee18855201c6114 v22.18.0
+1 × 1 maps | 62 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 189 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 2202 ms | 1 workers | 300 clears |  { cap: 1 }
+100 × 5 maps | 829 ms | 4 workers | 500 clears |  { cap: 100 }
+Game 6212932d5e752ab3 runner fee18855201c6114 v22.18.0
+1 × 1 maps | 61 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 219 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 2307 ms | 1 workers | 300 clears |  { cap: 1 }
+100 × 5 maps | 927 ms | 4 workers | 500 clears |  { cap: 100 }
+Game 6212932d5e752ab3 runner fee18855201c6114 v22.18.0
+1 × 1 maps | 65 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 197 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 2301 ms | 1 workers | 300 clears |  { cap: 1 }
+100 × 5 maps | 904 ms | 4 workers | 500 clears |  { cap: 100 }
+Game 6212932d5e752ab3 runner fee18855201c6114 v22.18.0
+1 × 1 maps | 61 ms | 1 workers | 1 clears |  { cap: 1 }
+1 × 15 maps | 220 ms | 1 workers | 15 clears |  { cap: 1 }
+1 × 300 maps | 2256 ms | 1 workers | 300 clears |  { cap: 1 }
+100 × 5 maps | 931 ms | 4 workers | 500 clears |  { cap: 100 }
