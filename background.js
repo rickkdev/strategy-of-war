@@ -53,7 +53,7 @@ let pin = tracks.find((track) => track.name === saved);
 export function setupBackground(field) {
   const savedSound = readSetting("combat-sound");
   for (const name of combatSounds) combat.add(new Option(name, name));
-  if (combatSounds.includes(savedSound)) combat.value = savedSound;
+  combat.value = combatSounds.includes(savedSound) ? savedSound : "Cavalry";
   combat.onchange = () => {
     storeSetting("combat-sound", combat.value);
     loadCombatSound(true);
