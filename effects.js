@@ -68,17 +68,33 @@ function chestRoll(bonus = false) {
   bus.connect(audio.destination);
   const tone = (...args) => ping(...args, bus);
   if (bonus) {
-    // Leave a short silence before the final reel lock.
     const build = bonusDuration / 1000 - 0.16;
-    tone(340, 48, 0.65, 0.24, 0, "triangle");
-    tone(1880, 360, 0.54, 0.09, 0, "sine");
-    tone(160, 1760, build, 0.065, 0, "sine");
+    const now = audio.currentTime;
+    const rise = audio.createOscillator();
+    const swell = audio.createGain();
+    rise.type = "triangle";
+    rise.frequency.setValueAtTime(75, now);
+    rise.frequency.exponentialRampToValueAtTime(165, now + build);
+    const level = preferences.effects / 100;
+    swell.gain.setValueAtTime(0, now);
+    swell.gain.linearRampToValueAtTime(0.13 * level, now + 0.24);
+    swell.gain.linearRampToValueAtTime(0.24 * level, now + build - 0.06);
+    swell.gain.linearRampToValueAtTime(0, now + build);
+    rise.connect(swell).connect(bus);
+    rise.start(now);
+    rise.stop(now + build);
+
+    tone(210, 48, 1.15, 0.48, 0, "triangle");
+    tone(1880, 360, 0.85, 0.18, 0, "sine");
     for (let t = 0.18; t < build - 0.1; ) {
       const progress = t / build;
-      tone(185, 62, 0.24, 0.22, t, "triangle");
-      tone(330 + 610 * progress, 220, 0.14, 0.09, t, "sine");
+      tone(185, 62, 0.34, 0.42, t, "triangle");
+      tone(330 + 610 * progress, 220, 0.23, 0.18, t, "triangle");
       t += 0.07 + 0.39 * (1 - progress) ** 2;
     }
+    const reveal = bonusDuration / 1000;
+    tone(145, 44, 1.1, 0.36, reveal, "sine");
+    tone(620, 610, 1.05, 0.12, reveal + 0.04, "triangle");
   } else {
     tone(175, 46, 0.38, 0.15, 0, "triangle");
     tone(1450, 380, 0.075, 0.045, 0.29, "square");
