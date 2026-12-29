@@ -37,6 +37,7 @@ if (
   const server = serve(
     { ...game, raceRanks },
     Number(process.env.PORT ?? 8081),
+    process.env.HOST ?? "127.0.0.1",
   );
   server.on("listening", () =>
     console.log("Race server listening on port", server.address().port),

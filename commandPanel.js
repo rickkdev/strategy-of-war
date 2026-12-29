@@ -3,6 +3,7 @@ import { orders, region, resumeOrders } from "./commands.js";
 export function commandPanel({
   current,
   selection,
+  raceAction,
   start,
   pause,
   save,
@@ -82,6 +83,11 @@ export function commandPanel({
         button(
           label,
           () => {
+            if (
+              ["sync", "repeat"].includes(key) &&
+              raceAction?.({ type: "toggle", key })
+            )
+              return;
             state[key] = !state[key];
           },
           state[key],
@@ -91,6 +97,10 @@ export function commandPanel({
       button(
         state.tactics ? "Resume" : "Plan orders",
         () => {
+          if (raceAction?.({ type: "toggle", key: "tactics" })) {
+            panel.open = false;
+            return;
+          }
           if (state.tactics) {
             resumeOrders(g);
             start();
@@ -117,6 +127,7 @@ export function commandPanel({
     }
     if (state.repeats.size || state.pending.length || state.queue.length) {
       button("Clear orders", () => {
+        if (raceAction?.({ type: "clear" })) return;
         state.pending.length = 0;
         state.queue.length = 0;
         state.repeats.clear();

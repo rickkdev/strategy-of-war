@@ -6,7 +6,7 @@ import {
   takeReward,
   timestep,
 } from "../gameplay.js";
-import { issue, orders, resumeOrders } from "../commands.js";
+import { issue, orders, region, resumeOrders } from "../commands.js";
 import { useAbility } from "../campaign.js";
 import { logistics } from "../logistics.js";
 import { claimLegendary, commitTroops } from "../truce.js";
@@ -35,7 +35,8 @@ export function tickRun(run) {
   const g = run.game;
   g.impacts.length = 0;
   if (g.ends === false || run.offers || g.truce?.phase === "result") return;
-  if (!g.ends) advance(g, timestep);
+  if (!g.ends && (g.truce || g.sweep || progressAction(g) !== "reward"))
+    advance(g, timestep);
   if (g.ends === false || g.truce || (g.sweep && !g.ends)) return;
   const action = progressAction(g);
   if (action === "reward") run.offers = raceOffers(g, run.reward);
@@ -97,10 +98,19 @@ export function commandRun(run, action) {
         return false;
       const sources = ids.map((i) => land(g, i));
       if (sources.some((from) => from?.owner !== 1)) return false;
-      if (sources.length > 1 && !ranks.command && !ranks.mobilize) return false;
+      if (sources.length > 1 && !ranks.command) return false;
       if (orders(g).queue.length >= 100) return false;
       return issue(g, sources, c, value);
     }
+    case "mobilize":
+      if (
+        !ranks.mobilize ||
+        c?.owner !== 1 ||
+        !percent(value) ||
+        orders(g).queue.length >= 100
+      )
+        return false;
+      return issue(g, region(g, false), c, value);
     case "ability":
       return (key === "freeze" || key === "rally") && useAbility(g, key);
     case "hero":

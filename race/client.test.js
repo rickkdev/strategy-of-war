@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { raceClient, raceSessionKey } from "./client.js";
+import { raceClient } from "./client.js";
+import { raceSessionKey, readTicket, storeTicket } from "./session.js";
 import { arrival, canFinish, verdict } from "./standings.js";
 
 test("distance beats arrival, including when a defeated player still leads", () => {
@@ -71,6 +72,8 @@ test("reload resumes the seat, gates orders on a fresh snapshot and isolates rou
         return { entry() {}, wait() {}, update() {}, close() {} };
       },
     );
+  saved.set(raceSessionKey, "invalid");
+  assert.equal(readTicket(), null);
   const code = "ABCDEF";
   const seat = { type: "seat", code, seat: 1, token: "private" };
   make().open(code);
@@ -121,4 +124,12 @@ test("reload resumes the seat, gates orders on a fresh snapshot and isolates rou
   controls.leave();
   assert.equal(sent.at(-1).type, "leave");
   assert.equal(saved.size, 0);
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    get() {
+      throw new Error("disabled");
+    },
+  });
+  assert.equal(readTicket(), null);
+  assert.doesNotThrow(() => storeTicket({ code, token: "private" }));
 });

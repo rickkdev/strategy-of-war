@@ -1,3 +1,4 @@
+import { readTicket } from "./race/session.js";
 import { advance, takeReward, rotateHero, eventAmount, progressAction } from "./gameplay.js";
 import { drawClearing, drawSite, siteScale } from "./eventSite.js";
 import { claimLegendary, commitTroops, findSite, travelTime } from "./truce.js";
@@ -147,12 +148,16 @@ const board = $("#board"),
   ctx = board.getContext("2d"),
   dialog = $("dialog"),
   slider = $("#range");
+const raceUrl = document.querySelector('meta[name="race-server"]')?.content ||
+  (["localhost", "127.0.0.1"].includes(location.hostname) ? "ws://" + location.hostname + ":8081" : "");
+let race, raceBoard, shownOffers;
 let ownedProfile = profile(readSetting("war-progress"));
 let progress = { ...ownedProfile };
 let testing = false;
 const group = new Set();
 let pinning = false;
 function saveProgress() {
+  if (race) return;
   ownedProfile.coins = progress.coins;
   ownedProfile.presets = progress.presets;
   ownedProfile.recipes = progress.recipes;
@@ -196,6 +201,7 @@ let game = create(null, { officer, progress }),
 const renderCommands = commandPanel({
   current: () => game,
   selection: group,
+  raceAction,
   start: () => {
     running = true;
   },
@@ -503,6 +509,7 @@ const renderTruce = trucePanel(
     treasure(
       cards,
       (key) => {
+        if (raceAction({ type: "resume", key })) return;
         if (!claimLegendary(game, key)) return;
         clearTreasure();
         dialog.close();
@@ -512,6 +519,7 @@ const renderTruce = trucePanel(
       true,
     );
   },
+  raceAction,
 );
 const sessionKey = "war-campaign-session";
 const sessionId = crypto.getRandomValues(new Uint32Array(2)).join("-");
@@ -543,7 +551,7 @@ function snapshot() {
   return { game, running, speed, percent: +slider.value };
 }
 function autosave() {
-  if (!campaignActive || suspended || game.practice || superseded()) return;
+  if (race || !campaignActive || suspended || game.practice || superseded()) return;
   nextSave = performance.now() + 5000;
   if (game.ends === false) {
     campaignActive = false;
@@ -567,11 +575,37 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", autosave);
 
+function battleEffects(now, sweeping) {
+  for (const c of group) if (c.owner !== 1) group.delete(c);
+  if (!sweeping && game.sweep) {
+    group.clear();
+    pinning = false;
+    cancelDrag();
+    $("#fit").click();
+  }
+  for (const hit of game.hits) clash(hit);
+  const impacted = game.impacts.length > 0;
+  for (const event of game.impacts.splice(0)) {
+    recordDamage(event, game.time);
+    bursts = bursts.filter(
+      (b) => b.country !== event.country || (!event.taken && b.taken),
+    );
+    bursts.push(impact(event, now));
+    if (event.joined?.length)
+      recruits.push({ country: event.country, types: event.joined, start: now });
+    if (event.taken && (event.owner === 1 || game.ends === false))
+      revealAt = now + (event.final ? 1150 : 800);
+  }
+  if (source() && source().owner !== 1) cancelDrag();
+  return impacted;
+}
+
 function frame(now) {
+  raceBoard?.draw(now);
   const sweeping = !!game.sweep;
   const previous = game.tick,
     units = game.units.length;
-  if (running && !document.querySelector("dialog[open]") && !transition) {
+  if (!race && running && !document.querySelector("dialog[open]") && !transition) {
     const coins = progress.coins;
     let elapsed = Math.min(0.25, (now - last) / 1000) * speed;
     if (
@@ -583,27 +617,7 @@ function frame(now) {
     advance(game, elapsed);
     const earned = recordFeats(game) || coins !== progress.coins;
     if (earned) saveProgress();
-    for (const c of group) if (c.owner !== 1) group.delete(c);
-    if (!sweeping && game.sweep) {
-      group.clear();
-      pinning = false;
-      cancelDrag();
-      $("#fit").click();
-    }
-    for (const hit of game.hits) clash(hit);
-    const impacted = game.impacts.length > 0;
-    for (const event of game.impacts.splice(0)) {
-      recordDamage(event, game.time);
-      bursts = bursts.filter(
-        (b) => b.country !== event.country || (!event.taken && b.taken),
-      );
-      bursts.push(impact(event, now));
-      if (event.joined?.length)
-        recruits.push({ country: event.country, types: event.joined, start: now });
-      if (event.taken && (event.owner === 1 || game.ends === false))
-        revealAt = now + (event.final ? 1150 : 800);
-    }
-    if (source() && source().owner !== 1) cancelDrag();
+    const impacted = battleEffects(now, sweeping);
     if (
       impacted ||
       sweeping !== !!game.sweep ||
@@ -1183,6 +1197,8 @@ function cancelDrag() {
   preview();
 }
 function order(sources, target) {
+  if (raceAction({ type: "order", sources: sources.map(c => game.lands.indexOf(c)),
+    index: game.lands.indexOf(target), value: +slider.value })) return;
   if (!issue(game, sources, target, +slider.value)) return;
   if (!game.time && !orders(game).tactics) running = true;
   autosave();
@@ -1225,19 +1241,20 @@ board.onpointerdown = (e) => {
   aim(e);
   const marker = markerAt(e, board);
   if (marker && !pinning && !orders(game).mobilize && !e.shiftKey) {
-    rotateHero(marker);
+    if (!raceAction({ type: "hero", index: game.lands.indexOf(marker) })) rotateHero(marker);
     $("#hint").textContent = heroHint(marker);
     return;
   }
   if (orders(game).mobilize) {
-    if (game.lands[hover]?.owner === 1)
+    if (game.lands[hover]?.owner === 1 &&
+        !raceAction({ type: "mobilize", index: hover, value: +slider.value }))
       order(region(game, false), game.lands[hover]);
     orders(game).mobilize = false;
     update();
     return;
   }
   if (pinning) {
-    if (game.lands[hover]?.owner === 1) game.priority = game.lands[hover];
+    if (game.lands[hover]?.owner === 1 && !raceAction({ type: "pin", index: hover })) game.priority = game.lands[hover];
     pinning = false;
     update();
     return;
@@ -1267,7 +1284,8 @@ board.onpointerup = (e) => {
   if (drag?.id !== e.pointerId) return;
   if (game.truce) {
     aim(e);
-    if (onSite() && source()?.owner === 1)
+    if (onSite() && source()?.owner === 1 &&
+      !raceAction({ type: "commit", index: drag.from, value: +slider.value }))
       commitTroops(game, source(), eventAmount(source(), +slider.value));
     cancelDrag();
     update();
@@ -1643,7 +1661,7 @@ function briefing(unlocked) {
 $("#objective").onclick = () => briefing();
 for (const key of ["freeze", "rally"])
   $("#" + key).onclick = () => {
-    useAbility(game, key);
+    if (!raceAction({ type: "ability", key })) useAbility(game, key);
     update();
   };
 $("#officer").onclick = () => {
@@ -1711,7 +1729,7 @@ function loadMap(next) {
   map =
     game.outer?.lands === next.lands
       ? outerMap
-      : terrain(next.lands, next.stage, next.outline);
+      : terrain(next.lands, next.stage, next.outline, !!next.race);
   normalizeCampaign(next);
   game = next;
   setBackgroundStage(game.stage);
@@ -1733,9 +1751,9 @@ function loadMap(next) {
     game.outer.progress = progress;
     game.outer.defeated ??= new Set();
   }
-  mountLogistics(game);
+  mountLogistics(game, race ? raceAction : null);
   outerMap = game.outer
-    ? terrain(game.outer.lands, game.stage, game.outer.outline)
+    ? terrain(game.outer.lands, game.stage, game.outer.outline, !!game.race)
     : null;
   outerCache = "";
   $("#world").hidden = !game.outer;
@@ -1750,8 +1768,9 @@ function loadMap(next) {
 }
 $("#pin").onclick = () => {
   group.clear();
-  if (game.priority) game.priority = null;
-  else pinning = !pinning;
+  if (game.priority) {
+    if (!raceAction({ type: "pin", index: null })) game.priority = null;
+  } else pinning = !pinning;
   update();
 };
 let suspended, baseline;
@@ -1996,7 +2015,7 @@ $("#campaign").onclick = () => {
       desc,
   );
   modal(
-    "Campaign",
+    race ? "Race upgrades" : "Campaign",
     summary[0] +
       "</p><h3>Automatic evolutions</h3><p>" +
       recipes
@@ -2186,6 +2205,103 @@ function launchTest(mode) {
   update();
 }
 
+function raceAction(action) {
+  if (!race) return false;
+  race.action({ ...action, stage: game.stage, phase: game.phase });
+  return true;
+}
+
+function clearRaceBoard() {
+  raceBoard.clear();
+  shownOffers = null;
+  running = false;
+  clearTreasure();
+  $("#details").replaceChildren();
+  dialog.close();
+  $("#logistics-panel")?.close();
+  $("#command-panel").open = false;
+  cancelDrag();
+}
+
+function renderRace(run, sweeping) {
+  const changed = game !== run.game;
+  if (changed) {
+    clearTreasure();
+    $("#details").replaceChildren();
+    dialog.close();
+    progress = run.game.progress;
+    loadMap(run.game);
+    speed = 1;
+    running = true;
+    update();
+    if (!game.time && game.stage > 1 && !game.phase) briefing();
+  }
+  if (run.offers && shownOffers !== run.offers) {
+    shownOffers = run.offers;
+    $("#logistics-panel")?.close();
+    modal("Level " + (game.factions[1].level + 1), "");
+    const { reward, offers } = run;
+    const cards = offers.map(card => ({
+      ...card,
+      description: rewardText(game.factions[1], card.key, card.rank),
+    }));
+    treasure(cards, key => raceAction({
+      type: "pick", index: offers.findIndex(card => card.key === key), reward,
+    }));
+  } else if (!run.offers && !game.truce && $("#choices")) {
+    shownOffers = null;
+    clearTreasure();
+    dialog.close();
+    $("#details").replaceChildren();
+  }
+  battleEffects(performance.now(), sweeping);
+  update();
+}
+
+async function openRace(code = "") {
+  if (race) return;
+  dialog.inert = true;
+  try {
+    const [{ raceClient }, board] = await Promise.all([
+      import("./race/client.js"), import("./race/board.js"),
+    ]);
+    const solo = progress;
+    raceBoard = board.raceBoard(renderRace);
+    race = raceClient({
+      url: raceUrl,
+      onSnapshot(message) {
+        clearRaceBoard();
+        slider.value = preferences.percent;
+        raceBoard.snapshot(message);
+      },
+      onFrame: raceBoard.frame,
+      onLobby: clearRaceBoard,
+      onExit() {
+        clearRaceBoard();
+        race = raceBoard = null;
+        document.body.classList.remove("racing");
+        progress = solo;
+        loadMap(create(null, { officer, progress }));
+        const url = new URL(location.href);
+        url.searchParams.delete("room");
+        history.replaceState(null, "", url);
+        titleScreen();
+      },
+    });
+    document.body.classList.add("racing");
+    dialog.close();
+    race.open(code);
+  } catch (error) {
+    console.error(error);
+    race = raceBoard = null;
+    document.body.classList.remove("racing");
+    if (!dialog.open) showTitle();
+    $("#multiplayer").textContent = "Multiplayer unavailable · Retry";
+  } finally {
+    dialog.inert = false;
+  }
+}
+
 function showTitle() {
   setBackgroundStage(null);
   const run = saved?.game;
@@ -2201,6 +2317,7 @@ function showTitle() {
         <small></small>
       </button>
       <button id="new-game" class="${run ? "" : "primary"}">New campaign</button>
+      ${raceUrl ? '<button id="multiplayer">Multiplayer<small>Private race · 2 players</small></button>' : ""}
       ${links}
       <div class="locked">
         <button id="title-debug">Debug playtests<small>30 evolutions + scenarios</small></button>
@@ -2214,6 +2331,7 @@ function showTitle() {
   $("#continue small").textContent = run
     ? `Map ${run.stage} · ${run.realm} · Level ${run.factions[1].level}`
     : "No saved campaign";
+  if (raceUrl) $("#multiplayer").onclick = () => openRace();
   $("#title-debug").onclick = () => playtests(showTitle);
   $("#title-shop").onclick = () => openShop();
   $("#continue").onclick = async () => {
@@ -2383,6 +2501,7 @@ function settings(back) {
 }
 
 function openPause() {
+  if (race) return;
   if (!dialog.open && game.ends === null) pauseMenu();
 }
 $("#menu").onclick = openPause;
@@ -2396,6 +2515,9 @@ $("#help").onclick = () =>
   );
 update();
 titleScreen().then(() => {
+  const invite = new URLSearchParams(location.search).get("room");
+  if (raceUrl && (invite || readTicket()))
+    return openRace(invite ?? "");
   if (location.hash === "#debug") playtests(showTitle);
   if (location.hash === "#devourer") launchTest("devourer");
 });

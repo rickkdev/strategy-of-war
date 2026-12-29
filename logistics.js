@@ -192,13 +192,13 @@ export function reinforce(g, dispatch) {
   }
 }
 
-export function mountLogistics(g) {
+export function mountLogistics(g, send) {
   document.getElementById("logistics-button")?.remove();
   document.getElementById("logistics-panel")?.remove();
   const { ranks } = g.progress;
   if (
     !ranks.quartermaster ||
-    !Object.keys(logisticsPurchases).some((key) => ranks[key])
+    (!send && !Object.keys(logisticsPurchases).some((key) => ranks[key]))
   )
     return;
   const plan = logistics(g);
@@ -260,8 +260,20 @@ export function mountLogistics(g) {
       };
       field(settings, text, input);
     }
+    const id = (c) => (c ? g.lands.indexOf(c) : null);
+    function change(key, value, c) {
+      if (!send) return false;
+      send({ type: "logistics", key, value, index: id(c) });
+      return true;
+    }
+    if (send)
+      slider("Dispatch % · ", g.progress.auto, (n) => change("auto", n));
     if (ranks.reserveDoctrine)
-      slider("Keep troops · ", plan.reserve, (n) => (plan.reserve = n));
+      slider(
+        "Keep troops · ",
+        plan.reserve,
+        (n) => change("reserve", n) || (plan.reserve = n),
+      );
     if (ranks.doctrines)
       select(
         settings,
@@ -275,7 +287,7 @@ export function mountLogistics(g) {
           "Objective",
         ],
         plan.doctrine,
-        (value) => (plan.doctrine = value),
+        (value) => change("doctrine", value) || (plan.doctrine = value),
       );
     if (ranks.rallyPoint)
       select(
@@ -284,6 +296,7 @@ export function mountLogistics(g) {
         [null, ...lands],
         plan.rally,
         (value) => {
+          if (change("rally", id(value))) return;
           plan.rally = value;
           plan.baseline = new Map(lands.map((c) => [c, c.n]));
         },
@@ -294,14 +307,14 @@ export function mountLogistics(g) {
         "Reserve depot",
         [null, ...lands],
         plan.depot,
-        (value) => (plan.depot = value),
+        (value) => change("depot", id(value)) || (plan.depot = value),
       );
     if (ranks.regions)
       plan.groups.forEach((value, i) =>
         slider(
           "Region " + (i + 1) + " % · ",
           value,
-          (n) => (plan.groups[i] = n),
+          (n) => change("region" + i, n) || (plan.groups[i] = n),
         ),
       );
     function edit(c) {
@@ -314,13 +327,17 @@ export function mountLogistics(g) {
           "Region",
           ["Default", "1", "2", "3"],
           String(order.group || "Default"),
-          (value) => (order.group = Number(value) || 0),
+          (value) =>
+            change("group", Number(value) || 0, c) ||
+            (order.group = Number(value) || 0),
         );
       if (ranks.protected) {
         const input = document.createElement("input");
         input.type = "checkbox";
         input.checked = !!order.protected;
-        input.onchange = () => (order.protected = input.checked);
+        input.onchange = () =>
+          change("protected", input.checked, c) ||
+          (order.protected = input.checked);
         field(district, "Protect garrison", input);
       }
       if (ranks.standing)
@@ -329,7 +346,7 @@ export function mountLogistics(g) {
           "Standing order",
           ["Default", "Hold", "Accumulate", "Reinforce"],
           order.posture ?? "Default",
-          (value) => (order.posture = value),
+          (value) => change("posture", value, c) || (order.posture = value),
         );
       if (ranks.routes) {
         const destinations = lands.filter((target) => {
@@ -342,7 +359,7 @@ export function mountLogistics(g) {
           "Supply to",
           [null, ...destinations],
           order.route,
-          (value) => (order.route = value),
+          (value) => change("route", id(value), c) || (order.route = value),
         );
       }
     }

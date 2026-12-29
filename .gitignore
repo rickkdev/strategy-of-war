@@ -21,3 +21,4 @@ simulator-[0-9]*.json
 .audit/rebalance/tests
 .audit/midgame/*.json
 .audit/tuning/*.json
+/dist/

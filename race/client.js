@@ -1,6 +1,5 @@
 import { lobby } from "./lobby.js";
-
-export const raceSessionKey = "strategy-race";
+import { readTicket, storeTicket } from "./session.js";
 
 export function raceClient(
   { url, onSnapshot, onFrame, onExit, onLobby },
@@ -31,7 +30,7 @@ export function raceClient(
     send({ type: "leave" });
     stop();
     ticket = null;
-    sessionStorage.removeItem(raceSessionKey);
+    storeTicket(null);
     view.close();
     onExit();
   }
@@ -58,10 +57,16 @@ export function raceClient(
     ws.onopen = () => {
       if (socket === ws) send({ ...request, version: 1 });
     };
-    ws.onclose = () => {
+    ws.onclose = (event) => {
       if (socket !== ws) return;
       stop();
       onLobby();
+      if (event.code === 4001) {
+        ticket = null;
+        storeTicket(null);
+        view.entry(request.code, "", "This seat is open in another tab.");
+        return;
+      }
       if (ticket) {
         view.wait("Reconnecting… The race clock keeps running.");
         retry = setTimeout(() => connect(ticket), 1500);
@@ -80,12 +85,12 @@ export function raceClient(
         if (room) return view.error(msg.message);
         stop();
         ticket = null;
-        sessionStorage.removeItem(raceSessionKey);
+        storeTicket(null);
         view.entry(request.code, request.name, msg.message);
       } else if (msg.type === "seat") {
         clearTimeout(timeout);
         ticket = { type: "resume", code: msg.code, token: msg.token };
-        sessionStorage.setItem(raceSessionKey, JSON.stringify(ticket));
+        storeTicket(ticket);
         seat = msg.seat;
       } else if (msg.type === "room") {
         if (msg.code !== ticket?.code || msg.round < room?.round) return;
@@ -111,7 +116,7 @@ export function raceClient(
   return {
     open(code = "") {
       code = code.trim().toUpperCase();
-      const saved = JSON.parse(sessionStorage.getItem(raceSessionKey));
+      const saved = readTicket();
       if (saved && (!code || code === saved.code)) {
         ticket = { type: "resume", code: saved.code, token: saved.token };
         connect(ticket);

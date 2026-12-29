@@ -468,3 +468,7 @@ dialog:has(#choices) footer {
     font-size: 10px;
   }
 }
+
+body.racing :is(#pause, #speed, #officer, #debug, #menu, header .coins) {
+  display: none !important;
+}

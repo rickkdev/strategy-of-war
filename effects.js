@@ -302,7 +302,7 @@ export function treasure(offers, pick, legendary = false) {
     skip.style.visibility = "hidden";
     skip.disabled = true;
     status.textContent = pick
-      ? "Choose one boon for your campaign"
+      ? "Choose one boon for this run"
       : "Test complete · No XP spent";
     offers.forEach((offer, i) => {
       const button = choices.children[i];

@@ -60,7 +60,11 @@ function upgrades(room, host, send) {
   for (const [key, item] of Object.entries(purchases)) {
     const rank = room.ranks[key] || 0;
     const name = element("span", item.name);
-    name.title = item.detail;
+    name.title =
+      key === "tactics"
+        ? "Queue orders while the battle continues."
+        : item.detail;
+    if (key === "tactics") name.textContent = "Queue orders";
     if (item.requires)
       name.append(
         element(
@@ -96,6 +100,11 @@ export function lobby({ connect, send, leave }) {
   notice.setAttribute("role", "alert");
   const strip = element("details");
   strip.id = "race-strip";
+  const wide = matchMedia("(min-width: 1000px)");
+  const resize = () => {
+    strip.open = wide.matches;
+  };
+  wide.addEventListener("change", resize);
   const badge = element("summary");
   const info = element("div");
   const finish = button(
@@ -122,6 +131,8 @@ export function lobby({ connect, send, leave }) {
     observer.disconnect();
     strip.remove();
     dialog.close();
+    wide.removeEventListener("change", resize);
+    dialog.remove();
   }
 
   function show(title, ...content) {
@@ -185,7 +196,7 @@ export function lobby({ connect, send, leave }) {
     if (room.state === "playing" && !me.dead) {
       dialog.close();
       if (!strip.isConnected) {
-        strip.open = matchMedia("(min-width: 1000px)").matches;
+        resize();
         placeStrip();
         observer.observe(document.body, {
           subtree: true,

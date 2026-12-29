@@ -5,7 +5,8 @@
     "test": "node --test",
     "start": "python3 -m http.server 8080 --bind 127.0.0.1",
     "simulate": "node simulator/cli.js",
-    "race": "node server/index.js"
+    "race": "node server/index.js",
+    "build": "node server/build.js"
   },
   "dependencies": {
     "@ungap/structured-clone": "^1.4.1",

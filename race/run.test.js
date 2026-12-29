@@ -101,3 +101,34 @@ test("truce results wait for a valid chest choice and the next region keeps its 
   assert.equal(run.game.stage, 10);
   assert.equal(run.game.phase, 1);
 });
+
+test("a victory with two pending rewards opens both choices before advancing", () => {
+  const run = initial();
+  run.game.ends = true;
+  run.game.factions[1].xp = 30;
+  for (const reward of [0, 1]) {
+    tickRun(run);
+    assert.equal(run.game.stage, 1);
+    assert.equal(run.offers.length, 3);
+    assert.ok(send(run, { type: "pick", index: 1, reward }));
+  }
+  tickRun(run);
+  assert.equal(run.game.stage, 2);
+  assert.equal(run.game.factions[1].level, 3);
+});
+
+test("Mobilization cannot issue coordinated attacks without the separate upgrade", () => {
+  const run = createRun({ seed: 2, ranks: { mobilize: 1 } });
+  const g = run.game;
+  const from = g.lands.indexOf(g.home);
+  g.lands[4].owner = 1;
+  const enemy = g.lands.findIndex((c) => c.owner > 1);
+  assert.equal(
+    send(run, { type: "order", sources: [from, 4], index: enemy, value: 50 }),
+    false,
+  );
+  assert.equal(send(run, { type: "mobilize", index: enemy, value: 50 }), false);
+  assert.equal(g.units.length, 0);
+  assert.ok(send(run, { type: "mobilize", index: 4, value: 50 }));
+  assert.equal(g.units[0].to, g.lands[4]);
+});

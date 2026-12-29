@@ -100,7 +100,7 @@ for (const [x, y, r] of [
     ),
   );
 }
-export function terrain(lands, stage = 1, shape) {
+export function terrain(lands, stage = 1, shape, race = false) {
   const coast = new Path2D();
   const flipX = stage % 2 === 0,
     flipY = stage % 4 >= 2;
@@ -121,8 +121,9 @@ export function terrain(lands, stage = 1, shape) {
   canvas.width = 2400;
   canvas.height = 1500;
   const ctx = canvas.getContext("2d");
-  // Ignore shared edges that disappear entirely under the ocean.
+  // Race borders belong to the simulation. Canvas hit testing is browser-specific.
   const paths = lands.map((c) => {
+    if (race) return rough(c.polygon, 0.26);
     const visible = new Set();
     const path = rough(c.polygon, 0.26, (index, x, y) => {
       if (!visible.has(index) && ctx.isPointInPath(coast, x, y))
@@ -136,6 +137,21 @@ export function terrain(lands, stage = 1, shape) {
     ctx.isPointInPath(coast, x, y)
       ? paths.findIndex((p) => ctx.isPointInPath(p, x, y))
       : -1;
+  // Ownership changes recolor the map but never change its grain.
+  let grain, detailSeed;
+  function cacheGrain() {
+    grain = document.createElement("canvas");
+    grain.width = 2204;
+    grain.height = 1322;
+    const texture = grain.getContext("2d");
+    texture.scale(2, 2);
+    seed = 347 + stage;
+    for (let i = 0; i < 130000; i++) {
+      texture.fillStyle = random() < 0.5 ? "#ffffff0d" : "#00000012";
+      texture.fillRect(random() * 1100, random() * 660, random() * 2, 1);
+    }
+    detailSeed = seed;
+  }
   function paint(lands) {
     ctx.save();
     ctx.scale(2, 2);
@@ -170,11 +186,9 @@ export function terrain(lands, stage = 1, shape) {
     });
     ctx.fillStyle = "#09132c29";
     ctx.fillRect(-50, -50, 1200, 750);
-    seed = 347 + stage;
-    for (let i = 0; i < 130000; i++) {
-      ctx.fillStyle = random() < 0.5 ? "#ffffff0d" : "#00000012";
-      ctx.fillRect(random() * 1100, random() * 660, random() * 2, 1);
-    }
+    if (!grain) cacheGrain();
+    ctx.drawImage(grain, 0, 0, 1102, 661);
+    seed = detailSeed;
     for (let i = 0; i < 115; i++) {
       const x = random() * 1100,
         y = random() * 660,

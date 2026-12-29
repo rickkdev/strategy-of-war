@@ -144,7 +144,7 @@ export function createRooms(game, now = () => performance.now()) {
           return error("Seat expired or token invalid.");
         const previous = found.socket;
         found.socket = socket;
-        previous?.close();
+        previous?.close(4001, "Seat opened in another tab");
         player = found;
         player.expires = null;
       } else {

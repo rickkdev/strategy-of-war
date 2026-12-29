@@ -90,7 +90,7 @@ function scores(t) {
     .join("");
 }
 
-export function trucePanel(enter, leave, openChest) {
+export function trucePanel(enter, leave, openChest, raceAction) {
   const box = document.createElement("article");
   box.id = "truce";
   box.hidden = true;
@@ -101,12 +101,12 @@ export function trucePanel(enter, leave, openChest) {
     const t = g.truce;
     if (!t && !current) return;
     if (t !== current) {
+      if (g.race && !t && current?.camera) leave(current);
       current = t;
       phase = null;
       box.hidden = !t;
       box.dataset.event = t?.type ?? "";
-      for (const el of document.querySelectorAll("#debug"))
-        el.inert = !!t;
+      for (const el of document.querySelectorAll("#debug")) el.inert = !!t;
       if (!t) return;
       prepareSite(g);
       enter(t);
@@ -154,7 +154,7 @@ export function trucePanel(enter, leave, openChest) {
         };
         controls.querySelector("button").onclick = () => {
           if (pending) openChest(t, resume);
-          else resume();
+          else if (!raceAction?.({ type: "resume" })) resume();
         };
         box.querySelector(".truce-prize").textContent = pending
           ? "Choose one of three legendary upgrades"
