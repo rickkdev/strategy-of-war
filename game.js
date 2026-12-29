@@ -880,6 +880,7 @@ function surrender(g, dt) {
     taken: true,
     xp,
     gained: g.factions[1].xp - before,
+    joined: c.heroes?.filter((h) => !sweep.returning?.has(h)).map((h) => h.type),
     sweep: true,
     final: !sweep.remaining.length,
     angle: Math.atan2(c.y - sweep.from.y, c.x - sweep.from.x),
@@ -1060,10 +1061,16 @@ export function step(g, dt) {
           strength,
           defenders,
         );
-      settleHeroes(g, u, c, u.n > 0, attackersLost, defenders - c.n, duel.ward);
+      // Snapshot recruits before the marching hero joins the garrison.
+      const taken = u.n > 0;
+      const joined = taken && u.owner === 1
+        ? c.heroes?.map((h) => h.type)
+        : !taken && c.owner === 1 && u.hero
+          ? [u.hero.type]
+          : undefined;
+      settleHeroes(g, u, c, taken, attackersLost, defenders - c.n, duel.ward);
       recover(u, defenders - c.n);
       recover(c, attackersLost);
-      const taken = u.n > 0;
       const previous = c.owner,
         wasCapital = capital(c),
         remaining = c.n;
@@ -1076,6 +1083,7 @@ export function step(g, dt) {
         previous,
         wasCapital,
         remaining,
+        joined,
         taken,
         xp,
         gained: g.factions[1].xp - beforeXP,
@@ -1138,7 +1146,9 @@ export function step(g, dt) {
       return;
     }
     // The war is over. Settle friendly marches without another battle.
+    const returning = new Set();
     for (const u of g.units) {
+      if (u.hero) returning.add(u.hero);
       station(u, u.to);
       u.to.n += u.n;
     }
@@ -1147,6 +1157,6 @@ export function step(g, dt) {
     const from =
       g.impacts.findLast((event) => event.taken && event.owner === 1)
         ?.country ?? g.lands.find((c) => c.owner === 1);
-    g.sweep = { remaining, from, delay: 0.48, xp: 0 };
+    g.sweep = { remaining, returning, from, delay: 0.48, xp: 0 };
   }
 }

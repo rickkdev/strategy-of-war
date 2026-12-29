@@ -4,6 +4,7 @@ import { claimLegendary, commitTroops, findSite, travelTime } from "./truce.js";
 import { trucePanel, eventHint } from "./truceUI.js";
 import {
   beginHeroes,
+  drawRecruits,
   drawHeroes,
   heroHint,
   duelHint,
@@ -68,6 +69,7 @@ import {
 } from "./effects.js";
 import { drawCastle, drawClash, recordDamage } from "./battle.js";
 let bursts = [],
+  recruits = [],
   revealAt = 0;
 import {
   create,
@@ -522,6 +524,8 @@ function frame(now) {
         (b) => b.country !== event.country || (!event.taken && b.taken),
       );
       bursts.push(impact(event, now));
+      if (event.joined?.length)
+        recruits.push({ country: event.country, types: event.joined, start: now });
       if (event.taken && (event.owner === 1 || game.ends === false))
         revealAt = now + (event.final ? 1150 : 800);
     }
@@ -626,8 +630,6 @@ function drawOuter() {
     ctx.restore();
   }
   drawFormations(ctx, outer, [], scale * outerScale, scaleY * outerScale);
-  for (const u of outer.units)
-    if (u.hero) drawHeroes(ctx, u, u.x, u.y - 20 / (scaleY * outerScale));
   ctx.restore();
 }
 function draw() {
@@ -1004,8 +1006,6 @@ function draw() {
   for (const hit of game.hits)
     drawClash(ctx, hit, game.time, close ? view : null);
   drawFormations(ctx, game, bursts, scale, scaleY);
-  for (const u of game.units)
-    if (u.hero) drawHeroes(ctx, u, u.x, u.y - 26 / scaleY);
   if (encounter) drawSite(ctx, encounter, scale, scaleY, onSite());
   if (drag?.box) {
     ctx.fillStyle = "#69e9ff26";
@@ -1057,6 +1057,7 @@ function draw() {
         ctx.restore();
       }
     }
+  if (recruits.length) drawRecruits(ctx, recruits, close);
   if (transition) {
     const t = Math.min(1, (performance.now() - transition.start) / 1550);
     const focus = game.home;
@@ -1615,6 +1616,7 @@ function loadMap(next) {
   pinning = false;
   cancelDrag();
   bursts = [];
+  recruits = [];
   revealAt = 0;
   map =
     game.outer?.lands === next.lands

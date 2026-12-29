@@ -51,6 +51,7 @@ test("queued orders reserve no hero, empty stars stay empty, and a marching hero
   assert.equal(target.owner, 1);
   assert.equal(target.n, 2);
   assert.deepEqual(target.heroes, [mage, archer]);
+  assert.deepEqual(saved.impacts.at(-1).joined, ["mage"]);
   assert.ok(saved.feats.includes(26) && saved.feats.includes(27));
   attack(saved, target, 2, 100);
   assert.equal(target.owner, 2);
@@ -69,6 +70,7 @@ test("lone, counter and even heroes use one lead and failed attacks transfer the
   attack(g, c, 2, 22, soldier);
   assert.equal(c.n, 2);
   assert.deepEqual(c.heroes, [mage, soldier, soldier]);
+  assert.deepEqual(g.impacts.at(-1).joined, ["soldier"]);
 });
 
 test("a hero lost en route returns to the nearest surviving friendly garrison", () => {
@@ -172,4 +174,25 @@ test("same board sends Raider after exposed mage, Warden guards, Tactician count
       target === null ? undefined : run.lands[target],
     );
   }
+});
+
+test("a double star announces both recruits, even after they march away", () => {
+  const g = board();
+  const c = g.lands[4];
+  Object.assign(c, { owner: 0, heroes: [archer, mage], n: 1 });
+  attack(g, c, 1, 25, soldier);
+  dispatch(g, c, g.lands.find((land) => land.owner > 1), 10);
+  assert.deepEqual(g.impacts.at(-1).joined, ["archer", "mage"]);
+});
+
+test("surrender announces only the resident hero, not a returning marcher", () => {
+  const g = board();
+  const c = g.lands[4];
+  c.heroes = [mage];
+  g.home.heroes = [archer];
+  dispatch(g, g.home, c, 5);
+  attack(g, g.lands.find((land) => land.owner > 1), 1, 200);
+  assert.ok(g.sweep);
+  while (g.sweep.remaining.length) step(g, 1);
+  assert.deepEqual(g.impacts.find((event) => event.country === c).joined, ["mage"]);
 });

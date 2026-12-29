@@ -1,3 +1,4 @@
+import { preferences } from "./preferences.js";
 import { beats, matchup } from "./heroes.js";
 import { colors } from "./game.js";
 
@@ -87,4 +88,71 @@ export function duelHint(g, sources, target) {
         : hero.type + " · even";
   });
   return [...new Set(lines.filter(Boolean))].map((s) => " · " + s).join("");
+}
+
+export function drawRecruits(ctx, notices, close) {
+  const now = performance.now();
+  while (notices.length && now - notices[0].start >= 2300) notices.shift();
+  const view = ctx.getTransform();
+  const r = devicePixelRatio;
+  const w = ctx.canvas.width / r,
+    h = ctx.canvas.height / r;
+  const placed = [];
+  for (const { country, types, start } of notices) {
+    const age = now - start;
+    const point = view.transformPoint(country);
+    const names = [...new Set(types)].map((type) => {
+      const count = types.filter((t) => t === type).length;
+      return (
+        type[0].toUpperCase() + type.slice(1) + (count > 1 ? " ×" + count : "")
+      );
+    });
+    const text = names.join(" + ");
+    ctx.save();
+    ctx.font = "bold 16px Inter";
+    const width = Math.min(
+      w - 16,
+      Math.max(168, ctx.measureText(text).width + 62),
+    );
+    const x = Math.max(width / 2 + 8, Math.min(w - width / 2 - 8, point.x / r));
+    const anchor = point.y / r;
+    const above = close ? Math.max(100, (54 * view.d) / r) : 138;
+    let y =
+      (close && anchor > above + 90) || anchor > h - 160
+        ? anchor - above
+        : anchor + (close ? 112 : 83);
+    y = Math.max(76, Math.min(h - 76, y));
+    while (
+      placed.some(
+        (p) =>
+          Math.abs(x - p.x) < (width + p.width) / 2 + 4 &&
+          Math.abs(y - p.y) < 56,
+      )
+    )
+      y += anchor > h / 2 ? -58 : 58;
+    placed.push({ x, y, width });
+    if (!preferences.motion) y += 9 * Math.max(0, 1 - age / 180) ** 2;
+    ctx.setTransform(r, 0, 0, r, x * r, y * r);
+    ctx.globalAlpha = Math.min(1, (2300 - age) / 320);
+    ctx.beginPath();
+    ctx.roundRect(-width / 2, -25, width, 50, 9);
+    ctx.fillStyle = "#10192ff5";
+    ctx.fill();
+    ctx.strokeStyle = "#ffda65";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.translate(24 - width / 2, 0);
+    ctx.fillStyle = "#ffda65";
+    ctx.save();
+    ctx.scale(1.45, 1.45);
+    ctx.fill(glyph[types[0]]);
+    ctx.restore();
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#fff";
+    ctx.fillText(text, 20, 8, width - 54);
+    ctx.font = "bold 11px Inter";
+    ctx.fillStyle = "#ffda65";
+    ctx.fillText("JOINED YOUR ARMY", 20, -10, width - 54);
+    ctx.restore();
+  }
 }
