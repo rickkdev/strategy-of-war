@@ -920,6 +920,15 @@ function raid(g) {
   );
 }
 
+export function recruit(g, c) {
+  // Preserve fractional recruits across changes in territory count.
+  c.recruits += Math.round(rate(g, c) * 1000);
+  const troops = Math.floor(c.recruits / 1000);
+  c.n += troops;
+  c.recruits %= 1000;
+  return troops;
+}
+
 export function step(g, dt) {
   if (g.ends !== null) return;
   if (g.sweep) return surrender(g, dt);
@@ -943,13 +952,7 @@ export function step(g, dt) {
     wave(g);
     evo.pulse(g, dispatch);
     for (const c of g.lands)
-      if (c.owner) {
-        if (g.background && c.core) continue;
-        // Preserve fractional recruits across changes in territory count.
-        c.recruits += Math.round(rate(g, c) * 1000);
-        c.n += Math.floor(c.recruits / 1000);
-        c.recruits %= 1000;
-      }
+      if (c.owner && !(g.background && c.core)) recruit(g, c);
   }
   for (const ai of g.commanders) command(g, ai);
   if (g.tick > previousTick && g.tick % 5 === 0) reinforce(g, dispatch);

@@ -95,6 +95,8 @@ A winner needs a positive score. An unresolved first-place tie awards nothing. R
 
 ### Crownwatch
 
+During Crownwatch, all owned countries recruit at their normal rates. You and your rivals can send fresh troops throughout the event. The badge on the keep shows who holds it and how many guards remain.
+
 The first arrival takes the empty keep. Friendly arrivals reinforce the guard. Hostile arrivals trade one for one with it. Equal forces leave the keep empty. Surviving attackers take control. Each faction keeps the time it earned across all occupations, so taking the keep at the last second may be too late. Surviving guards and unfinished marches return at the end.
 
 ### The Toll Gate

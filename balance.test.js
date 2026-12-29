@@ -156,10 +156,10 @@ function contest(type, orders) {
 }
 
 test("equal spare forces punish low bids but allow deliberate event wins", () => {
-  for (const type of ["crownwatch", "devourer"]) {
-    assert.equal(contest(type, [60]).truce.winner, 2);
-    assert.equal(contest(type, [90]).truce.winner, 1);
-  }
+  assert.equal(contest("crownwatch", [90]).truce.winner, 2);
+  assert.equal(contest("crownwatch", [90, 30, 30]).truce.winner, 1);
+  assert.equal(contest("devourer", [60]).truce.winner, 2);
+  assert.equal(contest("devourer", [90]).truce.winner, 1);
   assert.equal(contest("toll", [30, 30, 30]).truce.winner, 2);
   assert.equal(contest("toll", [34, 34, 0]).truce.winner, 1);
 });

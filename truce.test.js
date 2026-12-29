@@ -56,8 +56,23 @@ test("Devourer overkill stays home and reloading the result pays only once", () 
   assert.equal(loaded.truce.winner, 1);
 });
 
+test("Crownwatch lets a depleted castle send new recruits while battle stays paused", () => {
+  const [g, a, b] = duel("crownwatch");
+  commitTroops(g, a, 100);
+  step(g, 0.75);
+  assert.equal(a.n, 1);
+  step(g, 1.25);
+  assert.equal(a.n, 7);
+  assert.equal(b.n, 107);
+  commitTroops(g, a, 6);
+  assert.equal(a.n, 1);
+  assert.equal(g.truce.units.at(-1).n, 6);
+  assert.equal(g.time, 0);
+});
+
 test("Crownwatch scores 12 + 9.5 against 18 after travel, returns survivors and counts both sidesâ€™ losses", () => {
   const [g, a, b] = duel("crownwatch");
+  a.blockedUntil = b.blockedUntil = 1;
   // Equal travel times leave a full 40 seconds of occupation after landing.
   Object.assign(a, g.truce.site);
   Object.assign(b, g.truce.site);
@@ -201,6 +216,7 @@ test("regional consolidation keeps resident identities and the surviving rivalâ€
   const rival = g.lands.find((c) => c.owner === 2);
   beginTruce(g, true);
   for (const s of g.truce.scores) s.budget = 0;
+  for (const c of g.lands) c.blockedUntil = 1;
   commitTroops(g, rival, 10);
   step(g, 40);
   assert.equal(g.truce.winner, 2);

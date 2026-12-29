@@ -1,4 +1,4 @@
-import { rewardPool, rewardText, upgrade, distance, march } from "./game.js";
+import { rewardPool, rewardText, upgrade, distance, march, recruit } from "./game.js";
 import { eventOutcome } from "./evolutions.js";
 
 export const events = {
@@ -8,6 +8,7 @@ export const events = {
 };
 const alarmAt = 9,
   huntShare = 0.49,
+  keepShare = 0.76,
   rivalShare = 0.8,
   strikeInterval = 0.75,
   gateShares = [0.09, 0.14, 0.11];
@@ -88,7 +89,7 @@ export function startTruce(g, type, closeContest = false) {
           ? rivalShare
           : type === "toll"
             ? 0.66 + 0.04 * (id % 3)
-            : 0.76),
+            : keepShare),
     ),
   }));
   const total = g.lands.reduce((n, c) => n + (c.owner ? spare(c) : 0), 0);
@@ -267,7 +268,7 @@ export function claimLegendary(g, key) {
 function bid(g, s) {
   const t = g.truce;
   const sources = castles(g, s.id);
-  const budget = s.budget - s.spent;
+  const budget = Math.floor(s.budget) - s.spent;
   if (budget <= 0) return;
   let amount;
   if (t.type === "toll") {
@@ -356,6 +357,13 @@ export function stepTruce(g, dt) {
     }
     if (next - t.time > 1e-9) continue;
     t.time = next;
+    if (t.type === "crownwatch") {
+      for (const c of g.lands) {
+        if (!c.owner) continue;
+        const troops = recruit(g, c);
+        if (c.owner > 1) entry(t, c.owner).budget += troops * keepShare;
+      }
+    }
     if (t.type === "toll" && next % 10 === 0) reveal(t);
     if (next === end) return finish(g);
     for (const s of t.scores) {

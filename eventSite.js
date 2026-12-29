@@ -1,5 +1,5 @@
 import { drawBossArmies, drawFormations } from "./closeup.js";
-import { colors } from "./game.js";
+import { colors, names } from "./game.js";
 import { preferences } from "./preferences.js";
 
 const palette = {
@@ -88,7 +88,7 @@ export function drawSite(ctx, t, scale, scaleY, aiming) {
   const rise = reduced ? 1 : t.rise;
   const hit = t.time - (t.hit ?? -1);
   const boss = t.type === "devourer";
-  const tint = t.type === "crownwatch" ? colors[t.holder || 1] : "#ff8839";
+  const tint = t.type === "crownwatch" ? colors[t.holder] : "#ff8839";
   const size = siteScale(scale);
   ctx.save();
   ctx.translate(t.site.x, t.site.y);
@@ -192,6 +192,24 @@ export function drawSite(ctx, t, scale, scaleY, aiming) {
       ctx.fillRect(Math.sin(i * 41) * 62, 23 - age * 109, 3, 4);
     }
   ctx.globalAlpha = 1;
+  if (t.type === "crownwatch" && t.phase === "active") {
+    const label = t.holder
+      ? names[t.holder] + " · " + t.guard + (t.guard === 1 ? " guard" : " guards")
+      : "Unclaimed";
+    ctx.font = "bold 13px Inter";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const width = ctx.measureText(label).width + 16;
+    ctx.fillStyle = "#0b1528";
+    ctx.strokeStyle = tint;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-width / 2, 31, width, 23, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.fillText(label, 0, 43);
+  }
   if (boss && rise > 0.75) {
     stone(ctx, -54, 44, 108, 10, "#5b3341", "#321d30");
     ctx.fillStyle = "#ff5535";
