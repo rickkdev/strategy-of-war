@@ -67,48 +67,22 @@ function chestRoll(bonus = false) {
   const bus = audio.createGain();
   bus.connect(audio.destination);
   const tone = (...args) => ping(...args, bus);
-  if (bonus) {
-    const build = bonusDuration / 1000 - 0.16;
-    const now = audio.currentTime;
-    const rise = audio.createOscillator();
-    const swell = audio.createGain();
-    rise.type = "triangle";
-    rise.frequency.setValueAtTime(75, now);
-    rise.frequency.exponentialRampToValueAtTime(165, now + build);
-    const level = preferences.effects / 100;
-    swell.gain.setValueAtTime(0, now);
-    swell.gain.linearRampToValueAtTime(0.13 * level, now + 0.24);
-    swell.gain.linearRampToValueAtTime(0.24 * level, now + build - 0.06);
-    swell.gain.linearRampToValueAtTime(0, now + build);
-    rise.connect(swell).connect(bus);
-    rise.start(now);
-    rise.stop(now + build);
-
-    tone(210, 48, 1.15, 0.48, 0, "triangle");
-    tone(1880, 360, 0.85, 0.18, 0, "sine");
-    for (let t = 0.18; t < build - 0.1; ) {
-      const progress = t / build;
-      tone(185, 62, 0.34, 0.42, t, "triangle");
-      tone(330 + 610 * progress, 220, 0.23, 0.18, t, "triangle");
-      t += 0.07 + 0.39 * (1 - progress) ** 2;
-    }
-    const reveal = bonusDuration / 1000;
-    tone(145, 44, 1.1, 0.36, reveal, "sine");
-    tone(620, 610, 1.05, 0.12, reveal + 0.04, "triangle");
-  } else {
+  if (bonus) bus.gain.value = 3.5;
+  else {
     tone(175, 46, 0.38, 0.15, 0, "triangle");
     tone(1450, 380, 0.075, 0.045, 0.29, "square");
     tone(240, 1660, 0.32, 0.052, 0.32, "triangle");
-    const duration = spinDuration(2) / 1000;
-    for (let t = 0, i = 0; t < duration; i++) {
-      const progress = t / duration;
-      const at = spinDelay / 1000 + t;
-      const pitch = (620 + 780 * progress) * (i % 2 ? 1.18 : 1);
-      tone(pitch, pitch * 1.52, 0.073, 0.032, at, "square");
-      tone(285, 85, 0.045, 0.075, at, "triangle");
-      tone(pitch * 2.08, pitch * 2, 0.1, 0.022, at + 0.009, "sine");
-      t += 0.068 + 0.14 * progress ** 3;
-    }
+  }
+  const duration = (bonus ? bonusDuration : spinDuration(2)) / 1000;
+  const delay = bonus ? 0 : spinDelay / 1000;
+  for (let t = 0, i = 0; t < duration; i++) {
+    const progress = t / duration;
+    const at = delay + t;
+    const pitch = (620 + 780 * progress) * (i % 2 ? 1.18 : 1);
+    tone(pitch, pitch * 1.52, 0.073, 0.032, at, "square");
+    tone(285, 85, 0.045, 0.075, at, "triangle");
+    tone(pitch * 2.08, pitch * 2, 0.1, 0.022, at + 0.009, "sine");
+    t += 0.068 + 0.14 * progress ** 3;
   }
   return () => {
     bus.gain.setTargetAtTime(0, audio.currentTime, 0.005);
@@ -216,6 +190,8 @@ function lock(button, rank, index) {
         ? "Epic table unlocked"
         : labels[rank] + " locked";
   button.classList.add("locked");
+  if (rank === 4 && button.classList.contains("bonus"))
+    button.classList.add("legendary");
   lockReel(index, rank);
   if (rank < 3) return;
   for (let i = 0; i < 20; i++) {
@@ -275,7 +251,9 @@ export function treasure(offers, pick, legendary = false) {
   function reveal(button, offer) {
     if (button.classList.contains("landed")) return;
     const { rank, key, rarity, description } = offer;
+    const blazing = button.classList.contains("legendary");
     button.className = offer.evolution ? "landed evolution" : "landed";
+    if (blazing) button.classList.add("legendary");
     button.dataset.rank = rank;
     button.style.setProperty("--tone", tones[rank]);
     button.innerHTML =
@@ -340,6 +318,7 @@ export function treasure(offers, pick, legendary = false) {
   later(second, () => {
     status.textContent = "Epic table · 25% chance of Legendary";
     stopRoll?.();
+    stopTrack = chestMusic((bonusDuration + 1200) / 1000, true);
     stopRoll = chestRoll(true);
     offers.forEach((offer, i) => {
       if (offer.rank < 3) return;

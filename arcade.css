@@ -569,12 +569,52 @@ dialog:has(#choices) {
 .locked .track {
   animation: land 0.28s ease-out;
 }
-#choices button.bonus {
-  box-shadow:
-    0 0 18px #b369ff66,
-    inset 0 0 24px #a84eff4a;
+#choices:has(.bonus, .legendary) {
+  padding-top: clamp(30px, 4vw, 44px);
+}
+#choices .bonus:not(.locked),
+#choices button.legendary {
+  border-color: var(--fire);
+  box-shadow: 0 0 15px var(--fire), inset 0 0 20px var(--fire);
+}
+#choices .bonus:not(.locked) {
+  --fire: #ff391c;
+  --c: #ffb18a;
+}
+#choices button.legendary {
+  --fire: #138bff;
+}
+#choices .bonus:not(.locked)::before,
+#choices button.legendary::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto -2px 100%;
+  height: clamp(20px, 3vw, 36px);
+  background: url(assets/reel-fire.png) 0 0 / 200% 2400%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px var(--fire));
+  animation: reel-fire 1.2s steps(24) infinite;
+}
+#choices button.legendary::before {
+  background-position-x: 100%;
+  height: clamp(36px, 5vw, 64px);
+}
+#choices button:nth-child(2)::before {
+  animation-delay: -0.4s;
+}
+#choices button:nth-child(3)::before {
+  animation-delay: -0.8s;
+}
+@keyframes reel-fire {
+  to {
+    background-position-y: calc(100% * 24 / 23);
+  }
 }
 @media (max-width: 620px) {
+  #choices:has(.bonus, .legendary) {
+    row-gap: 38px;
+  }
   #choices button:not(.landed) {
     display: block;
     padding: 6px;

@@ -38,28 +38,32 @@ let context,
   active,
   muted = false;
 const buffers = new Map();
-function load() {
+const extraLife = "./assets/extra-life.mp3";
+function selectedTrack() {
   const index = selector.selectedIndex;
-  if (!buffers.has(index)) {
-    const src =
-      index === tracks.length - 1
-        ? "./assets/chest.mp3"
-        : "./assets/music/" + String(index + 1).padStart(2, "0") + ".mp3";
+  return index === tracks.length - 1
+    ? "./assets/chest.mp3"
+    : "./assets/music/" + String(index + 1).padStart(2, "0") + ".mp3";
+}
+
+function load(src) {
+  if (!buffers.has(src)) {
     const promise = fetch(src)
       .then((r) => {
         if (!r.ok) throw Error("Missing track");
         return r.arrayBuffer();
       })
       .then((bytes) => context.decodeAudioData(bytes));
-    buffers.set(index, promise);
-    promise.catch(() => buffers.delete(index));
+    buffers.set(src, promise);
+    promise.catch(() => buffers.delete(src));
   }
-  return buffers.get(index);
+  return buffers.get(src);
 }
 export function readyMusic(audio) {
   if (context) return;
   context = audio;
-  load().catch(() => {});
+  load(extraLife).catch(() => {});
+  load(selectedTrack()).catch(() => {});
 }
 export function chooseTrack() {
   if (!shuffle.checked) return;
@@ -76,7 +80,7 @@ export function muteMusic(value) {
   muted = value;
   if (muted) stopMusic();
 }
-export function chestMusic(duration = 8.5) {
+export function chestMusic(duration = 8.5, bonus = false) {
   stopMusic();
   if (!context || muted) {
     nowPlaying.textContent = muted ? "Sound muted" : "Audio unavailable";
@@ -100,7 +104,7 @@ export function chestMusic(duration = 8.5) {
   setChestPlaying(preferences.music > 0);
   nowPlaying.textContent = "Loading…";
   listen.textContent = "Stop";
-  load()
+  load(bonus ? extraLife : selectedTrack())
     .then((buffer) => {
       if (active?.stop !== stop) return;
       const now = context.currentTime;
@@ -110,9 +114,10 @@ export function chestMusic(duration = 8.5) {
       volume = context.createGain();
       track.buffer = buffer;
       track.connect(volume).connect(context.destination);
-      volume.gain.setValueAtTime((0.22 * preferences.music) / 100, now);
+      const level = ((bonus ? 0.55 : 0.22) * preferences.music) / 100;
+      volume.gain.setValueAtTime(level, now);
       volume.gain.setValueAtTime(
-        (0.22 * preferences.music) / 100,
+        level,
         Math.max(now, end - 0.4),
       );
       volume.gain.linearRampToValueAtTime(0, end);
@@ -122,7 +127,7 @@ export function chestMusic(duration = 8.5) {
       };
       track.start(now, now - start);
       track.stop(end);
-      nowPlaying.textContent = "Playing · " + selector.value;
+      nowPlaying.textContent = "Playing · " + (bonus ? "Extra Life" : selector.value);
     })
     .catch(() => {
       if (active?.stop === stop) {
