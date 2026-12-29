@@ -1,0 +1,4 @@
+{
+  "buildCommand": "mkdir -p dist && cp -R assets index.html LICENSE *.css *.js dist/ && rm -f dist/*.test.js",
+  "outputDirectory": "dist"
+}
