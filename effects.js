@@ -81,7 +81,7 @@ function playFire(bus, name, level, delay = 0) {
   source.start(audio.currentTime + delay);
 }
 
-function chestRoll(bonus = false, legendary = false) {
+function chestRoll({ bonus = false, legendary = false, firstEpic = -1 }) {
   if (!audio || preferences.muted || !preferences.effects) return;
   const bus = audio.createGain();
   bus.connect(audio.destination);
@@ -93,6 +93,8 @@ function chestRoll(bonus = false, legendary = false) {
     playFire(bus, "embers", 0.27);
     if (legendary) playFire(bus, "flare", 0.49, bonusDuration / 1000);
   } else {
+    if (firstEpic >= 0)
+      playFire(bus, "embers", 0.27, (spinDelay + spinDuration(firstEpic)) / 1000);
     tone(175, 46, 0.38, 0.15, 0, "triangle");
     tone(1450, 380, 0.075, 0.045, 0.29, "square");
     tone(240, 1660, 0.32, 0.052, 0.32, "triangle");
@@ -206,11 +208,13 @@ function spin(button, offer, index, bonus) {
   );
 }
 function lock(button, rank, index) {
-  button.style.setProperty("--c", tones[rank]);
+  const unlocked = rank === 3 && !button.classList.contains("bonus");
+  button.classList.toggle("burning", unlocked);
+  button.style.setProperty("--c", unlocked ? "#ffb18a" : tones[rank]);
   button.querySelector(".phase").textContent =
     rank === 4
       ? "Legendary!"
-      : rank === 3 && !button.classList.contains("bonus")
+      : unlocked
         ? "Epic table unlocked"
         : labels[rank] + " locked";
   button.classList.add("locked");
@@ -331,11 +335,11 @@ export function treasure(offers, pick, legendary = false) {
     finish();
     return;
   }
-  stopRoll = chestRoll();
+  const firstEpic = legendary ? -1 : offers.findIndex((o) => o.rank >= 3);
+  stopRoll = chestRoll({ firstEpic });
   const second = spinDelay + spinDuration(2) + pause;
-  const bonus = !legendary && offers.some((o) => o.rank >= 3);
   stopTrack = chestMusic(second / 1000);
-  if (!bonus) {
+  if (firstEpic < 0) {
     later(second, finish);
     return;
   }
@@ -344,11 +348,12 @@ export function treasure(offers, pick, legendary = false) {
     stopRoll?.();
     stopTrack = chestMusic((bonusDuration + 1200) / 1000, true);
     const hitLegendary = offers.some((offer) => offer.rank === 4);
-    stopRoll = chestRoll(true, hitLegendary);
+    stopRoll = chestRoll({ bonus: true, legendary: hitLegendary });
     offers.forEach((offer, i) => {
       if (offer.rank < 3) return;
       const button = choices.children[i];
-      button.className = "bonus";
+      button.classList.remove("locked");
+      button.classList.add("bonus");
       spin(button, offer, i, true);
       later(bonusDuration, () => lock(button, offer.rank, i));
     });

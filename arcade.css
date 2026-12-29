@@ -569,22 +569,21 @@ dialog:has(#choices) {
 .locked .track {
   animation: land 0.28s ease-out;
 }
-#choices:has(.bonus, .legendary) {
+#choices:has(.burning, .bonus, .legendary) {
   padding-top: clamp(36px, 5vw, 58px);
 }
-#choices .bonus:not(.locked),
+#choices .burning,
 #choices button.legendary {
   border-color: var(--fire);
   box-shadow: 0 0 15px var(--fire), inset 0 0 20px var(--fire);
 }
-#choices .bonus:not(.locked) {
+#choices .burning {
   --fire: #ff391c;
-  --c: #ffb18a;
 }
 #choices button.legendary {
   --fire: #138bff;
 }
-#choices .bonus:not(.locked)::before,
+#choices .burning::before,
 #choices button.legendary::before {
   content: "";
   position: absolute;
@@ -611,7 +610,7 @@ dialog:has(#choices) {
   }
 }
 @media (max-width: 620px) {
-  #choices:has(.bonus, .legendary) {
+  #choices:has(.burning, .bonus, .legendary) {
     padding-top: 30px;
     row-gap: 36px;
   }
